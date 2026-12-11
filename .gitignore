@@ -1,0 +1,49 @@
+# 白名單：預設全部排除，只放行程式、文件、安裝檔
+*
+!*/
+!.gitignore
+!.gitattributes
+!*.py
+!*.js
+!*.html
+!*.md
+!*.txt
+!*.sh
+!*.yaml
+!*.command
+!*.bat
+!*.ps1
+!*.ipynb
+!docs/ui_mockups/*.svg
+
+# 資料、結果、模型、環境、備份、暫存：整個資料夾都不收（放在後面，優先於上面的放行）
+.venv/
+venv/
+__pycache__/
+.tools/
+.claude/
+.codegraph/
+results/
+data/
+reports/
+dist/
+models/
+.insightface/
+.backup*/
+tmp/
+temp/
+video_copy_demo/examples/
+
+# 本工具產生、可能含個資的資料夾與檔案
+性影像追蹤_自我測試紀錄/
+*_自我測試紀錄/
+*.enc
+*.lock
+*.env
+
+# 本機設定與含個資的交接檔、改寫前備份
+local_config.env
+HANDOFF_FACE_CHECK_RESEARCH.md
+.backup_clean/
+*.log
+.DS_Store

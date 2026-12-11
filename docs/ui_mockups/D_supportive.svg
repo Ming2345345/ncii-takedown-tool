@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="zh-Hant-TW" width="1440" height="900" viewBox="0 0 1440 900" role="group" aria-labelledby="title desc">
+<title id="title">人臉比對｜溫和支持</title><desc id="desc">以清楚的片段數和溫和的文字呈現結果。可自行選擇片段，切換影片時間與時間軸的播放指標。</desc>
+<style>
+text{font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif}
+.num{font-variant-numeric:tabular-nums;}
+.pick{cursor:pointer}
+.pick .hit{fill:#F7F7EF;stroke:#DEDCD2}
+.pick:hover .hit,.pick:focus-visible .hit{stroke:#236350;stroke-width:2px}
+.state-2,.state-3{display:none}
+.pick-1 .hit,#clip2:target~.ui .pick-2 .hit,#clip3:target~.ui .pick-3 .hit{fill:#E4EFE7;stroke:#236350}
+#clip2:target~.ui .pick-1 .hit,#clip3:target~.ui .pick-1 .hit{fill:#F7F7EF;stroke:#DEDCD2}
+#clip2:target~.ui .state-1,#clip3:target~.ui .state-1{display:none}
+#clip2:target~.ui .state-2,#clip3:target~.ui .state-3{display:inline}
+</style>
+<g id="clip1" aria-hidden="true"/><g id="clip2" aria-hidden="true"/><g id="clip3" aria-hidden="true"/><g class="ui">
+<rect x="0" y="0" width="1440" height="900" rx="0" fill="#F8F6F0"/>
+<rect x="0" y="0" width="1440" height="68" rx="0" fill="#FFFEFA"/>
+<path d="M0 68L1440 68" stroke="#DEDCD2" stroke-width="1"/>
+<rect x="68" y="18" width="32" height="32" rx="9" fill="#E4EFE7"/>
+<svg x="74" y="24" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18M6 15l4-4 4 3 6-7" fill="none" stroke="#236350" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<text x="111" y="41" font-size="20" font-weight="750" fill="#263C33" text-anchor="start">人臉比對</text>
+<svg x="1219" y="28" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 14v3" fill="none" stroke="#236350" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<text x="1239" y="41" font-size="12" font-weight="650" fill="#236350" text-anchor="start">資料只在本機處理</text>
+<rect x="68" y="91" width="1304" height="151" rx="22" fill="#E8EFE5" stroke="#D8E3D6" stroke-width="1"/>
+<text x="97" y="126" font-size="13" font-weight="700" fill="#236350" text-anchor="start">比對結果</text>
+<text x="94" y="169" font-size="36" font-weight="750" fill="#263C33" text-anchor="start">找到 3 段值得查看的片段</text>
+<text x="97" y="197" font-size="14" font-weight="550" fill="#40584B" text-anchor="start">你可以依照自己的步調，逐段查看影片。</text>
+<svg x="97" y="208" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10v7M12 6v.1M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z" fill="none" stroke="#236350" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<text x="120" y="221" font-size="13" font-weight="650" fill="#40584B" text-anchor="start">相似度不等於證據，需人工確認</text>
+<rect x="1060" y="116" width="287" height="99" rx="14" fill="#F6FAF4" stroke="#DEDCD2" stroke-width="1"/>
+<circle cx="1082" cy="143" r="3.5" fill="#236350"/>
+<text x="1093" y="147" font-size="12" font-weight="700" fill="#236350" text-anchor="start">比對完成</text>
+<text x="1329" y="147" font-size="12" font-weight="700" fill="#263C33" text-anchor="end" class="num">100%</text>
+<rect x="1078" y="157" width="251" height="4" rx="2" fill="#DEDCD2"/>
+<rect x="1078" y="157" width="251" height="4" rx="2" fill="#236350"/>
+<text x="1078" y="182" font-size="11" font-weight="550" fill="#52685C" text-anchor="start">裝置  Mac ／ GPU</text>
+<rect x="68" y="260" width="824" height="291" rx="16" fill="#FFFEFA" stroke="#DEDCD2" stroke-width="1"/>
+<text x="88" y="293" font-size="17" font-weight="750" fill="#263C33" text-anchor="start">待確認影片</text>
+<svg x="88" y="303" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM7 4v16M17 4v16M4 9h3m-3 6h3m10-6h3m-3 6h3" fill="none" stroke="#236350" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<text x="110" y="316" font-size="12" font-weight="650" fill="#40584B" text-anchor="start">待確認影片.mp4</text>
+<rect x="749" y="275" width="123" height="30" rx="8" fill="#FFFEFA" stroke="#DEDCD2" stroke-width="1"/>
+<svg x="758" y="282.5" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM7 4v16M17 4v16M4 9h3m-3 6h3m10-6h3m-3 6h3" fill="none" stroke="#40584B" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<text x="780" y="294.5" font-size="12" font-weight="650" fill="#263C33" text-anchor="start">更換影片</text>
+<defs><clipPath id="scene-D"><rect x="88" y="332" width="784" height="151" rx="9"/></clipPath><linearGradient id="light-D" x2="1" y2="1"><stop stop-color="#354E44"/><stop offset="1" stop-color="#293C36"/></linearGradient></defs><g clip-path="url(#scene-D)">
+<rect x="88" y="332" width="784" height="151" rx="9" fill="url(#light-D)"/>
+<rect x="128.768" y="347.1" width="227.35999999999999" height="107.21" rx="3" fill="#456358"/>
+<rect x="146.016" y="356.16" width="193.648" height="83.05000000000001" rx="2" fill="#63796F"/>
+<path d="M202.464 356.16L202.464 439.21" stroke="#456358" stroke-width="3"/>
+<path d="M276.15999999999997 356.16L276.15999999999997 439.21" stroke="#456358" stroke-width="3"/>
+<path d="M146.016 399.95L339.664 399.95" stroke="#456358" stroke-width="3"/>
+<path d="M88 458.84 L872 446.76 V483 H88Z" fill="#293C36" opacity=".64"/>
+<rect x="715.2" y="353.14" width="90.16000000000001" height="60.400000000000006" rx="3" fill="#456358"/>
+<rect x="730.88" y="362.2" width="58.8" height="42.28" rx="2" fill="#293C36"/>
+<circle cx="542.72" cy="389.38" r="27.18" fill="#8B9991"/>
+<path d="M432.96000000000004 483 C448.64000000000004 443.74, 483.92 428.64, 542.72 428.64 C601.52 428.64, 636.8000000000001 443.74, 652.48 483Z" fill="#6E8377"/>
+</g>
+<rect x="100" y="451" width="92" height="21" rx="5" fill="#293C36"/>
+<text x="146" y="466" font-size="10.5" font-weight="550" fill="#F2F5F3" text-anchor="middle">影片畫面示意</text>
+<rect x="88" y="490" width="784" height="32" rx="8" fill="#F7F7EF" stroke="#DEDCD2" stroke-width="1"/>
+<svg x="102" y="501" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z" fill="#236350" stroke="#236350" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<text x="814" y="513" font-size="10" font-weight="550" fill="#52685C" text-anchor="end" class="num">01:12</text>
+<svg x="826" y="502" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4m12 0a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12" fill="none" stroke="#40584B" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg x="849" y="502" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" fill="none" stroke="#40584B" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<path d="M198 509L790 509" stroke="#DEDCD2" stroke-width="2"/>
+<g class="state-1">
+<text x="127" y="513" font-size="11" font-weight="650" fill="#263C33" text-anchor="start" class="num">00:12.0</text>
+<path d="M198 509L296.6666666666667 509" stroke="#236350" stroke-width="2"/>
+<circle cx="296.6666666666667" cy="509" r="4" fill="#236350"/>
+</g>
+<g class="state-2">
+<text x="127" y="513" font-size="11" font-weight="650" fill="#263C33" text-anchor="start" class="num">00:31.2</text>
+<path d="M198 509L454.5333333333333 509" stroke="#236350" stroke-width="2"/>
+<circle cx="454.5333333333333" cy="509" r="4" fill="#236350"/>
+</g>
+<g class="state-3">
+<text x="127" y="513" font-size="11" font-weight="650" fill="#263C33" text-anchor="start" class="num">00:51.0</text>
+<path d="M198 509L617.3333333333333 509" stroke="#236350" stroke-width="2"/>
+<circle cx="617.3333333333333" cy="509" r="4" fill="#236350"/>
+</g>
+<rect x="910" y="260" width="462" height="121" rx="16" fill="#FFFEFA" stroke="#DEDCD2" stroke-width="1"/>
+<text x="930" y="290" font-size="16" font-weight="750" fill="#263C33" text-anchor="start">你的參考照片</text>
+<rect x="1248" y="273" width="104" height="27" rx="8" fill="#FFFEFA" stroke="#DEDCD2" stroke-width="1"/>
+<svg x="1257" y="279" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="#40584B" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<text x="1279" y="291" font-size="12" font-weight="650" fill="#263C33" text-anchor="start">新增照片</text>
+<rect x="930" y="306" width="51" height="51" rx="8" fill="#E7E7E3"/>
+<circle cx="952.44" cy="324.36" r="7.395" fill="#7F8683"/>
+<path d="M938.1600000000001 348.84 Q940.71 334.56 952.44 334.56 Q964.1700000000001 334.56 966.72 348.84Z" fill="#7F8683"/>
+<rect x="990" y="306" width="51" height="51" rx="8" fill="#E7E7E3"/>
+<circle cx="1016.52" cy="324.36" r="7.395" fill="#7F8683"/>
+<path d="M1002.24 348.84 Q1004.79 334.56 1016.52 334.56 Q1028.25 334.56 1030.8 348.84Z" fill="#7F8683"/>
+<rect x="1050" y="306" width="51" height="51" rx="8" fill="#E7E7E3"/>
+<circle cx="1078.56" cy="324.36" r="7.395" fill="#7F8683"/>
+<path d="M1064.28 348.84 Q1066.83 334.56 1078.56 334.56 Q1090.29 334.56 1092.84 348.84Z" fill="#7F8683"/>
+<rect x="1110" y="306" width="51" height="51" rx="8" fill="#E7E7E3"/>
+<circle cx="1134.48" cy="324.36" r="7.395" fill="#7F8683"/>
+<path d="M1120.2 348.84 Q1122.75 334.56 1134.48 334.56 Q1146.21 334.56 1148.76 348.84Z" fill="#7F8683"/>
+<text x="1190" y="325" font-size="12" font-weight="650" fill="#263C33" text-anchor="start">4 張照片合成樣板</text>
+<rect x="1190" y="337" width="103" height="22" rx="11" fill="#E4EFE7"/>
+<text x="1241.5" y="351.85" font-size="11" font-weight="650" fill="#236350" text-anchor="middle">樣板品質良好</text>
+<rect x="910" y="397" width="462" height="154" rx="16" fill="#FFFEFA" stroke="#DEDCD2" stroke-width="1"/>
+<svg x="930" y="413" width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18m-18 6h18m-18 6h18M8 3v6m8 0v6m-7 0v6" fill="none" stroke="#236350" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<text x="955" y="427" font-size="16" font-weight="750" fill="#263C33" text-anchor="start">比對設定</text>
+<text x="930" y="452" font-size="11" font-weight="650" fill="#52685C" text-anchor="start">辨識模型</text>
+<rect x="930" y="459" width="199" height="26" rx="7" fill="#F7F7EF" stroke="#DEDCD2" stroke-width="1"/>
+<rect x="1070" y="461" width="57" height="22" rx="5" fill="#E4EFE7"/>
+<text x="965" y="476" font-size="12" font-weight="550" fill="#40584B" text-anchor="middle">ArcFace</text>
+<text x="1035" y="476" font-size="12" font-weight="550" fill="#40584B" text-anchor="middle">AdaFace</text>
+<text x="1099.5" y="476" font-size="12" font-weight="700" fill="#236350" text-anchor="middle">融合</text>
+<text x="1152" y="452" font-size="11" font-weight="650" fill="#52685C" text-anchor="start">相似度門檻</text>
+<path d="M1152 473L1209 473" stroke="#DEDCD2" stroke-width="3.5"/>
+<path d="M1152 473L1176.51 473" stroke="#785218" stroke-width="3.5"/>
+<circle cx="1176.51" cy="473" r="4.8" fill="#785218" stroke="#FFFEFA"/>
+<text x="1246" y="477" font-size="11.5" font-weight="650" fill="#785218" text-anchor="end" class="num">0.26</text>
+<path d="M1258 473L1315 473" stroke="#DEDCD2" stroke-width="3.5"/>
+<path d="M1258 473L1291.63 473" stroke="#215E4C" stroke-width="3.5"/>
+<circle cx="1291.63" cy="473" r="4.8" fill="#215E4C" stroke="#FFFEFA"/>
+<text x="1352" y="477" font-size="11.5" font-weight="650" fill="#215E4C" text-anchor="end" class="num">0.31</text>
+<path d="M930 497L1352 497" stroke="#DEDCD2" stroke-width="1"/>
+<text x="930" y="522" font-size="11" font-weight="650" fill="#52685C" text-anchor="start">取樣率</text>
+<text x="980" y="522" font-size="12" font-weight="650" fill="#263C33" text-anchor="start">每秒 5 幀</text>
+<text x="1082" y="522" font-size="11" font-weight="650" fill="#52685C" text-anchor="start">軌跡投票</text>
+<text x="1137" y="522" font-size="12" font-weight="650" fill="#263C33" text-anchor="start">同軌跡近 5 幀，至少 3 幀達 0.26</text>
+<rect x="68" y="568" width="824" height="268" rx="16" fill="#FFFEFA" stroke="#DEDCD2" stroke-width="1"/>
+<text x="88" y="604" font-size="16" font-weight="750" fill="#263C33" text-anchor="start">全片相似度時間軸</text>
+<rect x="637" y="592" width="10" height="10" rx="2" fill="#F6E9CD" stroke="#785218" stroke-width="1"/>
+<text x="652" y="601" font-size="12" font-weight="650" fill="#785218" text-anchor="start">疑似本人 ≥ 0.26</text>
+<rect x="752" y="592" width="10" height="10" rx="2" fill="#DDECE1" stroke="#215E4C" stroke-width="1"/>
+<text x="767" y="601" font-size="12" font-weight="650" fill="#215E4C" text-anchor="start">高度疑似 ≥ 0.31</text>
+<text x="88" y="631" font-size="11" font-weight="650" fill="#52685C" text-anchor="start">相似度</text>
+<rect x="124" y="649" width="748" height="123" rx="4" fill="#F7F7EF"/>
+<rect x="248.67" y="649" width="62.33000000000001" height="123" rx="0" fill="#F6E9CD"/>
+<rect x="257.17" y="649" width="46.789999999999964" height="123" rx="0" fill="#DDECE1"/>
+<rect x="448.13" y="649" width="49.870000000000005" height="123" rx="0" fill="#F6E9CD"/>
+<rect x="653.83" y="649" width="72.7299999999999" height="123" rx="0" fill="#F6E9CD"/>
+<rect x="660.07" y="649" width="60.889999999999986" height="123" rx="0" fill="#DDECE1"/>
+<path d="M124 649L124 772" stroke="#DEDCD2" stroke-width="1"/>
+<text x="124" y="789" font-size="11" font-weight="550" fill="#52685C" text-anchor="start" class="num">0</text>
+<path d="M248.67 649L248.67 772" stroke="#DEDCD2" stroke-width="1"/>
+<text x="248.67" y="789" font-size="11" font-weight="550" fill="#52685C" text-anchor="middle" class="num">12</text>
+<path d="M373.33 649L373.33 772" stroke="#DEDCD2" stroke-width="1"/>
+<text x="373.33" y="789" font-size="11" font-weight="550" fill="#52685C" text-anchor="middle" class="num">24</text>
+<path d="M498 649L498 772" stroke="#DEDCD2" stroke-width="1"/>
+<text x="498" y="789" font-size="11" font-weight="550" fill="#52685C" text-anchor="middle" class="num">36</text>
+<path d="M622.67 649L622.67 772" stroke="#DEDCD2" stroke-width="1"/>
+<text x="622.67" y="789" font-size="11" font-weight="550" fill="#52685C" text-anchor="middle" class="num">48</text>
+<path d="M747.33 649L747.33 772" stroke="#DEDCD2" stroke-width="1"/>
+<text x="747.33" y="789" font-size="11" font-weight="550" fill="#52685C" text-anchor="middle" class="num">60</text>
+<path d="M872 649L872 772" stroke="#DEDCD2" stroke-width="1"/>
+<text x="872" y="789" font-size="11" font-weight="550" fill="#52685C" text-anchor="end" class="num">72 秒</text>
+<path d="M124 649L872 649" stroke="#DEDCD2" stroke-width="1"/>
+<text x="115" y="652" font-size="10.5" font-weight="550" fill="#52685C" text-anchor="end" class="num">0.40</text>
+<path d="M124 688.54L872 688.54" stroke="#215E4C" stroke-width="0.9" stroke-dasharray="4 4"/>
+<text x="115" y="691.54" font-size="10.5" font-weight="550" fill="#215E4C" text-anchor="end" class="num">0.31</text>
+<path d="M124 710.5L872 710.5" stroke="#785218" stroke-width="0.9" stroke-dasharray="4 4"/>
+<text x="115" y="713.5" font-size="10.5" font-weight="550" fill="#785218" text-anchor="end" class="num">0.26</text>
+<path d="M124 758.82 L140.62 750.04 L155.17 754.43 L169.71 736.86 L186.33 750.04 L205.03 732.46 L217.5 741.25 L229.97 728.07 L245.55 721.48 L248.67 710.5 L258.02 686.34 L263.21 679.75 L271.52 666.57 L280.87 681.51 L291.26 673.16 L302.69 684.58 L311 710.5 L315.16 732.46 L325.54 741.25 L340.09 736.86 L354.63 754.43 L369.18 750.04 L383.72 758.82 L399.31 745.64 L414.89 750.04 L432.55 732.46 L441.9 739.05 L448.13 710.5 L457.48 703.47 L468.91 697.32 L477.22 702.59 L487.61 706.99 L498 710.5 L504.23 732.46 L518.78 736.86 L529.17 728.07 L547.87 745.64 L566.57 750.04 L581.11 741.25 L597.73 750.04 L612.28 732.46 L628.9 745.64 L643.44 728.07 L653.83 710.5 L660.07 688.54 L666.3 675.36 L674.61 668.77 L683.96 657.79 L693.31 670.96 L700.58 684.14 L709.93 675.8 L719.28 681.95 L726.56 710.5 L734.87 728.07 L747.33 741.25 L757.72 728.07 L772.27 736.86 L785.77 750.04 L799.28 745.64 L811.74 758.82 L829.41 745.64 L846.03 754.43 L857.46 750.04 L872 758.82" fill="none" stroke="#3D6154" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="state-1">
+<path d="M248.67 649L248.67 772" stroke="#236350" stroke-width="1.6"/>
+<path d="M244.67 646h8l-4 5z" fill="#236350"/>
+</g>
+<g class="state-2">
+<path d="M448.13 649L448.13 772" stroke="#236350" stroke-width="1.6"/>
+<path d="M444.13 646h8l-4 5z" fill="#236350"/>
+</g>
+<g class="state-3">
+<path d="M653.83 649L653.83 772" stroke="#236350" stroke-width="1.6"/>
+<path d="M649.83 646h8l-4 5z" fill="#236350"/>
+</g>
+<text x="88" y="813" font-size="12" font-weight="550" fill="#40584B" text-anchor="start">選取右側的片段，播放器就會移到該段開頭。</text>
+<rect x="910" y="568" width="462" height="268" rx="16" fill="#FFFEFA" stroke="#DEDCD2" stroke-width="1"/>
+<text x="930" y="603" font-size="16" font-weight="750" fill="#263C33" text-anchor="start">查看片段</text>
+<text x="1352" y="602" font-size="11" font-weight="550" fill="#52685C" text-anchor="end">依出現時間排列</text>
+<a href="#clip1" class="pick pick-1" aria-label="12.0–18.0 秒，高度疑似，最高 0.36，中位 0.32，30 幀，跳至片段"><rect class="hit" x="930" y="624" width="422" height="55" rx="9"/>
+<rect x="940" y="635.5" width="38" height="32" rx="6" fill="#E7E7E3"/>
+<circle cx="956.72" cy="647.02" r="4.64" fill="#7F8683"/>
+<path d="M946.08 662.38 Q947.98 653.42 956.72 653.42 Q965.46 653.42 967.36 662.38Z" fill="#7F8683"/>
+<text x="987" y="643" font-size="13" font-weight="720" fill="#263C33" text-anchor="start" class="num">12.0–18.0 秒</text>
+<text x="987" y="662" font-size="11" font-weight="550" fill="#40584B" text-anchor="start" class="num">最高 0.36 ・ 中位 0.32 ・ 30 幀</text>
+<rect x="1255" y="630" width="62" height="18" rx="9" fill="#DDECE1"/>
+<text x="1286" y="642.5" font-size="10" font-weight="650" fill="#215E4C" text-anchor="middle">高度疑似</text>
+<svg x="1329" y="644.5" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="#236350" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</a>
+<a href="#clip2" class="pick pick-2" aria-label="31.2–36.0 秒，疑似本人，最高 0.29，中位 0.27，24 幀，跳至片段"><rect class="hit" x="930" y="690" width="422" height="55" rx="9"/>
+<rect x="940" y="701.5" width="38" height="32" rx="6" fill="#E7E7E3"/>
+<circle cx="959.76" cy="713.02" r="4.64" fill="#7F8683"/>
+<path d="M949.12 728.38 Q951.02 719.42 959.76 719.42 Q968.5 719.42 970.4 728.38Z" fill="#7F8683"/>
+<text x="987" y="709" font-size="13" font-weight="720" fill="#263C33" text-anchor="start" class="num">31.2–36.0 秒</text>
+<text x="987" y="728" font-size="11" font-weight="550" fill="#40584B" text-anchor="start" class="num">最高 0.29 ・ 中位 0.27 ・ 24 幀</text>
+<rect x="1255" y="696" width="62" height="18" rx="9" fill="#F6E9CD"/>
+<text x="1286" y="708.5" font-size="10" font-weight="650" fill="#785218" text-anchor="middle">疑似本人</text>
+<svg x="1329" y="710.5" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="#236350" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</a>
+<a href="#clip3" class="pick pick-3" aria-label="51.0–58.0 秒，高度疑似，最高 0.38，中位 0.33，35 幀，跳至片段"><rect class="hit" x="930" y="756" width="422" height="55" rx="9"/>
+<rect x="940" y="767.5" width="38" height="32" rx="6" fill="#E7E7E3"/>
+<circle cx="961.28" cy="779.02" r="4.64" fill="#7F8683"/>
+<path d="M950.64 794.38 Q952.54 785.42 961.28 785.42 Q970.02 785.42 971.92 794.38Z" fill="#7F8683"/>
+<text x="987" y="775" font-size="13" font-weight="720" fill="#263C33" text-anchor="start" class="num">51.0–58.0 秒</text>
+<text x="987" y="794" font-size="11" font-weight="550" fill="#40584B" text-anchor="start" class="num">最高 0.38 ・ 中位 0.33 ・ 35 幀</text>
+<rect x="1255" y="762" width="62" height="18" rx="9" fill="#DDECE1"/>
+<text x="1286" y="774.5" font-size="10" font-weight="650" fill="#215E4C" text-anchor="middle">高度疑似</text>
+<svg x="1329" y="776.5" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="#236350" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</a>
+<text x="1372" y="872" font-size="11" font-weight="550" fill="#52685C" text-anchor="end">示意資料</text>
+</g></svg>

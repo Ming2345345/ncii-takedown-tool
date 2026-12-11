@@ -1,0 +1,5088 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>人臉比對｜本機研究工具</title>
+  <script src="/assets/fingerprint.js" defer></script>
+  <script src="/assets/complaint.js" defer></script>
+  <script src="/assets/tracker.js" defer></script>
+  <style>
+    :root {
+      --bg-page: #F8F6F0;
+      --bg-card: #FFFEFA;
+      --bg-hero: #E8EFE5;
+      --border-hero: #D8E3D6;
+      --bg-status: #F6FAF4;
+      --bg-subtle: #F7F7EF;
+      --border: #DEDCD2;
+      --accent: #236350;
+      --accent-soft: #E4EFE7;
+      --high-bg: #DDECE1;
+      --high-fg: #215E4C;
+      --suspect-bg: #F6E9CD;
+      --suspect-fg: #785218;
+      --text-main: #263C33;
+      --text-body: #40584B;
+      --text-muted: #52685C;
+      --curve: #3D6154;
+      --thumb-bg: #E7E7E3;
+      --radius-hero: 22px;
+      --radius-card: 16px;
+      --radius-sm: 9px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ---------------- Top Header ---------------- */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      height: 68px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1368px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 750;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    .local-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    /* ---------------- Main Container ---------------- */
+    .container {
+      max-width: 1368px;
+      margin: 0 auto;
+      padding: 23px 32px 44px;
+    }
+
+    /* ---------------- Hero Result Banner ---------------- */
+    .hero {
+      background: var(--bg-hero);
+      border: 1px solid var(--border-hero);
+      border-radius: var(--radius-hero);
+      padding: 24px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 18px;
+    }
+
+    .hero-copy {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .hero-eyebrow {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .hero-headline {
+      margin: 0 0 8px;
+      font-size: 34px;
+      font-weight: 750;
+      line-height: 1.22;
+      color: var(--text-main);
+      letter-spacing: -0.015em;
+    }
+
+    .hero-sub {
+      margin: 0 0 11px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-body);
+    }
+
+    .hero-disclaimer {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--text-body);
+      background: rgba(255, 254, 250, 0.58);
+      border: 1px solid rgba(35, 99, 80, 0.16);
+      border-radius: 999px;
+      padding: 4px 12px 4px 9px;
+    }
+
+    .hero-status-card {
+      width: 288px;
+      flex-shrink: 0;
+      background: var(--bg-status);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .status-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .status-label-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .status-dot.busy {
+      background: #9B6B1F;
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    .status-dot.error {
+      background: #A23B2A;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .status-text {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-pct {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      flex-shrink: 0;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .status-device {
+      font-size: 11.5px;
+      font-weight: 550;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* ---------------- Two-Column Workspace ---------------- */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.78fr) minmax(360px, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .col-left, .col-right {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 750;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-body);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      word-break: break-all;
+    }
+
+    .card-header-note {
+      font-size: 11.5px;
+      font-weight: 550;
+      color: var(--text-muted);
+      white-space: nowrap;
+      margin-top: 3px;
+    }
+
+    .btn-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 650;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--bg-subtle);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFEFA;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #1C5141;
+      border-color: #1C5141;
+    }
+
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 5px 8px;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+
+    /* ---------------- Video Player Card ---------------- */
+    .video-shell {
+      position: relative;
+    }
+
+    .video-shell:fullscreen,
+    .video-shell:-webkit-full-screen {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+      background: #121B17;
+      padding: 12px;
+      box-sizing: border-box;
+    }
+
+    .video-shell:fullscreen .video-stage,
+    .video-shell:-webkit-full-screen .video-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      max-height: none;
+      aspect-ratio: auto;
+      border-radius: 8px;
+      background: #121B17;
+    }
+
+    .video-shell:fullscreen .player-controls,
+    .video-shell:-webkit-full-screen .player-controls {
+      flex-shrink: 0;
+    }
+
+    .video-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 360px;
+      min-height: 220px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #354E44 0%, #293C36 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .video-stage.drag-over {
+      outline: 2px dashed #E4EFE7;
+      outline-offset: -8px;
+    }
+
+    .video-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #1D2B26;
+      display: block;
+    }
+
+    .video-stage video.hidden {
+      display: none;
+    }
+
+    .face-box-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+      display: block;
+    }
+
+    .face-box-canvas.hidden {
+      display: none;
+    }
+
+    .stage-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      background: linear-gradient(135deg, rgba(53, 78, 68, 0.94) 0%, rgba(41, 60, 54, 0.96) 100%);
+      color: #F2F5F3;
+      transition: opacity 0.2s ease;
+    }
+
+    .stage-overlay.veil {
+      background: rgba(41, 60, 54, 0.88);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+
+    .stage-overlay.hidden {
+      display: none;
+    }
+
+    .overlay-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(228, 239, 231, 0.14);
+      border: 1px solid rgba(228, 239, 231, 0.24);
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+    }
+
+    .overlay-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 6px;
+      color: #FFFEFA;
+    }
+
+    .overlay-desc {
+      font-size: 12.5px;
+      color: rgba(242, 245, 243, 0.86);
+      max-width: 440px;
+      margin: 0 0 14px;
+    }
+
+    .overlay-btn {
+      background: #FFFEFA;
+      color: var(--text-main);
+      border: 1px solid rgba(255, 254, 250, 0.85);
+      border-radius: 9px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .overlay-btn:hover {
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    .veil-toggle-pill {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 6;
+      background: rgba(41, 60, 54, 0.82);
+      color: #F2F5F3;
+      border: 1px solid rgba(242, 245, 243, 0.24);
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .veil-toggle-pill:hover {
+      background: rgba(35, 99, 80, 0.95);
+    }
+
+    .veil-toggle-pill.hidden {
+      display: none;
+    }
+
+    /* Custom Player Control Bar matching D_supportive.svg */
+    .player-controls {
+      margin-top: 10px;
+      height: 36px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 4px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      border-radius: 5px;
+      color: var(--text-body);
+    }
+
+    .ctrl-btn:hover:not(:disabled) {
+      background: var(--accent-soft);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .time-cur {
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--text-main);
+      min-width: 50px;
+    }
+
+    .time-dur {
+      font-size: 11px;
+      font-weight: 550;
+      color: var(--text-muted);
+      min-width: 40px;
+      text-align: right;
+    }
+
+    .seek-range {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      accent-color: var(--accent);
+      height: 4px;
+      cursor: pointer;
+    }
+
+    /* ---------------- Timeline Card ---------------- */
+    .timeline-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .legend-item.suspect {
+      color: var(--suspect-fg);
+    }
+
+    .legend-item.high {
+      color: var(--high-fg);
+    }
+
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .legend-swatch.suspect {
+      background: var(--suspect-bg);
+      border: 1px solid var(--suspect-fg);
+    }
+
+    .legend-swatch.high {
+      background: var(--high-bg);
+      border: 1px solid var(--high-fg);
+    }
+
+    .timeline-y-caption {
+      font-size: 11px;
+      font-weight: 650;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .timeline-svg-wrap {
+      width: 100%;
+      position: relative;
+      user-select: none;
+    }
+
+    .timeline-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      cursor: pointer;
+    }
+
+    .timeline-foot {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 550;
+      color: var(--text-body);
+    }
+
+    /* ---------------- Reference Photos Card ---------------- */
+    .ref-source-banner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-weight: 650;
+      border: 1px solid var(--border-hero);
+      background: var(--bg-status);
+      color: var(--text-main);
+    }
+
+    .ref-source-banner[data-mode="upload"] {
+      background: #FCF5E6;
+      border-color: #E8D4A8;
+      color: var(--suspect-fg);
+    }
+
+    .ref-source-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .ref-source-banner[data-mode="upload"] .ref-source-dot {
+      background: #9B6B1F;
+    }
+
+    .ref-body {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .ref-thumbs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ref-thumb {
+      width: 51px;
+      height: 51px;
+      border-radius: 8px;
+      background: var(--thumb-bg);
+      overflow: hidden;
+      border: 1px solid rgba(38, 60, 51, 0.08);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .ref-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: filter 0.2s ease, transform 0.2s ease;
+    }
+
+    .ref-thumb img.is-blurred {
+      filter: blur(11px) saturate(0.8);
+      transform: scale(1.22);
+    }
+
+    .ref-thumb.more {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .ref-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 13px;
+    }
+
+    .ref-actions .btn {
+      flex: 1 1 140px;
+      justify-content: center;
+      padding: 7px 11px;
+    }
+
+    .ref-actions-hint {
+      margin: 7px 0 0;
+      font-size: 11px;
+      font-weight: 550;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* ---------------- 參考照片逐張結果 ---------------- */
+    .ref-detail { margin-top: 12px; font-size: 12px; }
+    .ref-detail summary { cursor: pointer; font-weight: 700; color: var(--accent); }
+    .ref-detail-list { list-style: none; margin: 8px 0 0; padding: 0; max-height: 340px; overflow-y: auto; }
+    .ref-detail-row { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); align-items: flex-start; }
+    .ref-detail-thumb { width: 56px; height: 56px; flex-shrink: 0; padding: 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--accent-soft); cursor: pointer; }
+    .ref-detail-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .ref-detail-thumb img.is-blurred { filter: blur(9px) saturate(0.8); transform: scale(1.22); }
+    div.ref-detail-thumb { display: grid; place-items: center; cursor: default; color: var(--text-muted); font-size: 10px; }
+    .ref-detail-info { min-width: 0; overflow-wrap: anywhere; line-height: 1.5; }
+    .ref-detail-name { font-weight: 700; }
+    .ref-detail-status.skipped { color: #8a4b12; font-weight: 700; }
+    .ref-detail-reason { color: var(--text-muted); }
+    .report-row { margin: 0 0 10px; }
+
+    /* ---------------- In-Page Consent Modal ---------------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(38, 60, 51, 0.48);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 24px 20px;
+      box-shadow: 0 20px 48px rgba(38, 60, 51, 0.24);
+      color: var(--text-main);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 750;
+      color: var(--text-main);
+    }
+
+    .modal-close {
+      padding: 4px 8px;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .modal-notice {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #FCF5E6;
+      border: 1px solid #E8D4A8;
+      color: var(--suspect-fg);
+      margin-bottom: 12px;
+    }
+
+    .modal-notice strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .modal-notice p {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.55;
+    }
+
+    .modal-desc {
+      margin: 0 0 14px;
+      font-size: 12.5px;
+      color: var(--text-body);
+      line-height: 1.55;
+    }
+
+    .modal-picker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .modal-file-status {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-body);
+    }
+
+    .modal-file-status.has-files {
+      color: var(--accent);
+    }
+
+    .modal-consent {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: var(--bg-status);
+      border: 1px solid var(--border-hero);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.5;
+      cursor: pointer;
+      margin-bottom: 16px;
+    }
+
+    .modal-consent input[type="checkbox"] {
+      margin-top: 3px;
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .ref-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      min-width: 120px;
+    }
+
+    .ref-count {
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--text-main);
+    }
+
+    .quality-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 650;
+    }
+
+    .quality-pill.good {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .quality-pill.warn {
+      background: var(--suspect-bg);
+      color: var(--suspect-fg);
+    }
+
+    .quality-pill.empty {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .ref-warnings {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: #FCF5E6;
+      border: 1px solid #E8D4A8;
+      color: var(--suspect-fg);
+      font-size: 12px;
+      font-weight: 550;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ref-warnings.hidden {
+      display: none;
+    }
+
+    .ref-footnote {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ---------------- Collapsible Advanced Settings Card ---------------- */
+    .settings-card {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .settings-details summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      user-select: none;
+    }
+
+    .settings-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .settings-details summary:hover {
+      background: var(--bg-subtle);
+    }
+
+    .settings-summary-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15.5px;
+      font-weight: 750;
+      color: var(--text-main);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .settings-summary-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      min-width: 0;
+    }
+
+    .settings-chevron {
+      flex-shrink: 0;
+      transition: transform 0.18s ease;
+    }
+
+    .settings-details[open] .settings-chevron {
+      transform: rotate(180deg);
+    }
+
+    .settings-body {
+      padding: 0 20px 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      padding-top: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 650;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+      gap: 4px;
+      padding: 3px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .model-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 11px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .model-badge-name {
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .model-badge-desc {
+      font-size: 11px;
+      font-weight: 550;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      color: var(--text-body);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .seg-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .seg-btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+
+    .seg-tag {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .thr-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .thr-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .thr-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .thr-row input[type="range"] {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .thr-row input.suspect-range {
+      accent-color: var(--suspect-fg);
+    }
+
+    .thr-row input.high-range {
+      accent-color: var(--high-fg);
+    }
+
+    .thr-row input.ratio-range {
+      accent-color: var(--accent);
+    }
+
+    .thr-val {
+      font-size: 12px;
+      font-weight: 700;
+      min-width: 34px;
+      text-align: right;
+    }
+
+    .thr-val.suspect { color: var(--suspect-fg); }
+    .thr-val.high { color: var(--high-fg); }
+    .thr-val.ratio { color: var(--accent); min-width: 72px; white-space: nowrap; }
+
+    .settings-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+
+    .settings-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    .fps-select {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 650;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .settings-toggle-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .settings-toggle-option input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .reanalyze-row {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 4px;
+    }
+
+    .reanalyze-row.hidden {
+      display: none;
+    }
+
+    /* ---------------- Hit Clips Card ---------------- */
+    .clips-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin: -6px 0 12px;
+    }
+
+    .clips-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .clips-empty {
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 20px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .clips-empty.clean-zero {
+      background: var(--bg-status);
+      border: 1px solid var(--border-hero);
+      color: var(--text-body);
+    }
+
+    .clips-empty strong {
+      display: block;
+      color: var(--text-main);
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    .clip-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .clip-row:hover {
+      border-color: var(--accent);
+    }
+
+    .clip-row.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .clips-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .clip-check {
+      display: grid;
+      place-items: center;
+      flex: 0 0 24px;
+      min-height: 32px;
+      cursor: pointer;
+    }
+
+    .clip-check input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+    }
+
+    .clip-jump {
+      width: 100%;
+      text-align: start;
+      background: none;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .excluded-clips, .review-clips {
+      margin-top: 12px;
+    }
+
+    .excluded-clips summary, .review-clips summary {
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+
+    .clip-review-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .clip-thumb-btn {
+      position: relative;
+      width: 52px;
+      height: 40px;
+      border-radius: 6px;
+      border: 1px solid rgba(38, 60, 51, 0.12);
+      padding: 0;
+      background: var(--thumb-bg);
+      overflow: hidden;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .clip-thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: filter 0.2s ease, transform 0.2s ease;
+    }
+
+    .clip-thumb-btn img.is-blurred {
+      filter: blur(11px) saturate(0.8);
+      transform: scale(1.22);
+    }
+
+    .clip-thumb-mask {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(38, 60, 51, 0.22);
+      color: #FFFEFA;
+      font-size: 9px;
+      font-weight: 700;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+
+    .clip-thumb-btn[data-revealed="true"] .clip-thumb-mask {
+      opacity: 0;
+    }
+
+    .clip-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .clip-range {
+      font-size: 13.5px;
+      font-weight: 720;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .clip-stats {
+      font-size: 11px;
+      font-weight: 550;
+      color: var(--text-body);
+      margin-top: 2px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .clip-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .level-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .level-pill.high {
+      background: var(--high-bg);
+      color: var(--high-fg);
+    }
+
+    .level-pill.suspect {
+      background: var(--suspect-bg);
+      color: var(--suspect-fg);
+    }
+
+    /* ---------------- Footer & Toast ---------------- */
+    .footer-note {
+      margin-top: 18px;
+      text-align: right;
+      font-size: 11px;
+      font-weight: 550;
+      color: var(--text-muted);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #263C33;
+      color: #FFFEFA;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(38, 60, 51, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+
+    /* ---------------- Responsive Mobile (matches mobile.svg) ---------------- */
+    @media (max-width: 960px) {
+      .topbar {
+        height: 48px;
+      }
+
+      .topbar-inner {
+        padding: 0 16px;
+      }
+
+      .brand-icon {
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+      }
+
+      .brand-title {
+        font-size: 17px;
+      }
+
+      .local-badge {
+        font-size: 11px;
+      }
+
+      .container {
+        padding: 12px 14px 28px;
+      }
+
+      .hero {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        border-radius: 14px;
+        padding: 14px 16px;
+        margin-bottom: 12px;
+      }
+
+      .hero-eyebrow {
+        display: none;
+      }
+
+      .hero-headline {
+        font-size: 24px;
+        margin-bottom: 4px;
+      }
+
+      .hero-sub {
+        font-size: 12.5px;
+        margin-bottom: 8px;
+      }
+
+      .hero-disclaimer {
+        font-size: 11.5px;
+      }
+
+      .hero-status-card {
+        width: 100%;
+        padding: 12px 14px;
+      }
+
+      .workspace {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .col-left, .col-right {
+        display: contents;
+      }
+
+      #card-refs     { order: 1; }
+      #card-video    { order: 2; }
+      #card-timeline { order: 3; }
+      #card-clips    { order: 4; }
+      #card-settings { order: 5; }
+
+      .card {
+        border-radius: 13px;
+        padding: 14px;
+      }
+
+      .settings-details summary {
+        padding: 13px 14px;
+      }
+
+      .settings-body {
+        padding: 0 14px 14px;
+      }
+
+      .video-stage {
+        min-height: 170px;
+      }
+
+      .ref-thumb {
+        width: 38px;
+        height: 38px;
+      }
+
+      .thr-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-note {
+        text-align: center;
+      }
+    }
+    [hidden] { display: none !important; }
+
+    .tool-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .tool-nav .btn { padding: 8px 14px; }
+    .tool-nav [aria-pressed="true"] { background: var(--accent-soft); border-color: var(--border-hero); color: var(--accent); }
+    .fp-hero { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+    .fp-count { min-width: 210px; padding: 12px 18px; border: 1px solid var(--border-hero); border-radius: 12px; background: var(--bg-status); }
+    .fp-count strong { display: block; font-size: 25px; color: var(--accent); }
+    .fp-note { color: var(--text-body); font-size: 13px; margin: 0 0 12px; }
+    .fp-note a { color: var(--accent); text-underline-offset: 3px; }
+    .fp-note:last-child { margin-bottom: 0; }
+    .fp-privacy { margin-top: 18px; }
+    .fp-settings { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin: 16px 0 10px; }
+    .fp-hide-option { color: var(--text-body); font-size: 13px; display: inline-flex; align-items: center; gap: 5px; }
+    .fp-hide-option input { accent-color: var(--accent); }
+    .fp-list { margin: 0; padding: 0; list-style: none; }
+    .fp-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+    .fp-item strong, .fp-item small { display: block; }
+    .fp-item small { color: var(--text-muted); margin-top: 2px; }
+    .fp-state { margin: 12px 0 0; color: var(--accent); font-size: 13px; }
+    .fp-state:empty { display: none; }
+    .fp-state[data-error="true"] { color: #923B2D; }
+    .fp-download { text-decoration: none; }
+    #fpExports:not([hidden]) { display: grid; gap: 8px; }
+    .fp-comparison { display: block; }
+    .fp-comparison summary { cursor: pointer; color: var(--accent); font-size: 13px; margin-top: 6px; }
+    .fp-match-plain { margin: 4px 0 2px; font-size: 13.5px; color: var(--text-body); line-height: 1.55; }
+    .fp-times { margin: 4px 0 0; padding-left: 18px; color: var(--text-body); font-size: 13px; }
+    .fp-self { margin-top: 18px; }
+    #fpAdvancedSettings .cp-input { max-width: 280px; }
+    .fp-settings-divider { margin: 14px 0; border: 0; border-top: 1px solid var(--border); }
+    .fp-rot-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; }
+    .fp-rot-toggle { padding-bottom: 6px; }
+    #fingerprintPanel .settings-card { margin-bottom: 18px; }
+    .fp-self-actions { gap: 10px; margin-bottom: 12px; }
+    .fp-self-limit { margin-top: 12px; }
+    .fp-self .level-pill { border-radius: 7px; flex: 0 0 auto; }
+    .fp-self-explainer {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 0 0 12px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-body);
+    }
+    .fp-self-explainer strong { color: var(--text-main); }
+    .fp-self-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 14px 0 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-subtle);
+    }
+    .fp-self-privacy-banner {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #7A3428;
+      background: #FFF3EE;
+      border: 1px solid #F2D1C6;
+      border-radius: 8px;
+      padding: 8px 11px;
+    }
+    .fp-self-toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .fp-self-row {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      padding: 14px 0;
+      border-top: 1px solid var(--border);
+    }
+    .fp-self-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .fp-self-row-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .fp-self-plain {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-main);
+    }
+    .fp-self-meta {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .fp-self-compare {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .fp-self-figure {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 176px;
+      max-width: 100%;
+    }
+    .fp-self-figure figcaption {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+    .fp-thumb-btn {
+      position: relative;
+      width: 176px;
+      height: 118px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      padding: 0;
+      background: var(--thumb-bg, #E9EFEA);
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .fp-thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #1A1F1D;
+      display: block;
+      transition: filter 0.2s ease, transform 0.2s ease;
+    }
+    .fp-thumb-btn img.is-blurred {
+      filter: blur(13px) saturate(0.8);
+      transform: scale(1.18);
+    }
+    .fp-thumb-mask {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(30, 46, 39, 0.34);
+      color: #FFFEFA;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      padding: 6px;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+    .fp-thumb-btn[data-revealed="true"] .fp-thumb-mask {
+      opacity: 0;
+    }
+    .fp-video-figure {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 240px;
+      max-width: 100%;
+    }
+    .fp-video-figure figcaption {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .fp-video-stage {
+      position: relative;
+      width: 240px;
+      max-width: 100%;
+      height: 135px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #141816;
+      overflow: hidden;
+    }
+    .fp-video-stage video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      transition: filter 0.2s ease;
+    }
+    .fp-video-stage video.is-blurred {
+      filter: blur(15px) saturate(0.8);
+      pointer-events: none;
+    }
+    .fp-video-veil {
+      position: absolute;
+      inset: 0;
+      border: 0;
+      background: rgba(30, 46, 39, 0.42);
+      color: #FFFEFA;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      padding: 8px;
+      text-align: center;
+    }
+    .fp-video-stage[data-revealed="true"] .fp-video-veil {
+      display: none;
+    }
+    .fp-mini-link {
+      background: none;
+      border: 0;
+      padding: 0;
+      color: var(--accent);
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .fp-self-row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .fp-self-row-actions .btn {
+      padding: 6px 12px;
+      font-size: 12.5px;
+    }
+    .fp-tech-details {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .fp-tech-details summary {
+      cursor: pointer;
+      color: var(--accent);
+      user-select: none;
+    }
+    .fp-tech-details p {
+      margin: 6px 0 0;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-body);
+      line-height: 1.5;
+    }
+    .level-pill.fp-pill-hit { background: #E4F3EC; color: #1E5D47; }
+    .level-pill.fp-pill-miss { background: #FCECE8; color: #923B2D; }
+    .level-pill.fp-pill-warn { background: #FDF3DF; color: #8A5A12; }
+    .fp-self-storage {
+      margin: 0 0 12px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+    }
+    .fp-self-storage-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .fp-self-storage-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, "PingFang TC", monospace;
+      font-size: 12.5px;
+      color: var(--text-main);
+      word-break: break-all;
+    }
+    .fp-self-storage-editor {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .fp-self-storage-editor .cp-input {
+      flex: 1 1 260px;
+      min-width: 220px;
+    }
+    .fp-self-icloud-warn {
+      margin: 0;
+      padding: 8px 11px;
+      border-radius: 8px;
+      background: #FFF1E6;
+      border: 1px solid #E9B996;
+      color: #8A3A12;
+      font-size: 12.5px;
+      line-height: 1.55;
+      font-weight: 550;
+    }
+    .fp-self-summary-box {
+      margin: 14px 0 10px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: var(--bg-status, #F2F7F4);
+      border: 1px solid var(--border-hero, var(--border));
+    }
+    .fp-self-summary-headline {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.45;
+    }
+    .fp-self-summary-sub {
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .fp-self-group {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-card);
+    }
+    .fp-self-group-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .fp-self-group-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .fp-self-group-hint {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .fp-self-history {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    .fp-self-history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .fp-self-history-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .fp-history-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+    }
+    .fp-history-item[data-active="true"] {
+      background: var(--bg-subtle);
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-hero, var(--border));
+      margin-top: 6px;
+    }
+    .fp-history-info {
+      flex: 1 1 280px;
+      min-width: 0;
+    }
+    .fp-history-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+    }
+    .fp-history-time {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .fp-history-type {
+      font-size: 11.5px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 650;
+    }
+    .fp-history-summary {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-body);
+      line-height: 1.5;
+    }
+    .fp-history-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .fp-history-actions .btn {
+      padding: 6px 10px;
+      font-size: 12.5px;
+    }
+    .btn-danger-ghost {
+      color: #923B2D;
+      border-color: #E7C4BC;
+    }
+    .btn-danger-ghost:hover:not(:disabled) {
+      background: #FFF0EC;
+      border-color: #D29A8E;
+    }
+
+    /* ---------------- Offline Complaint Pack (D Supportive Style) ---------------- */
+    .cp-form { display: flex; flex-direction: column; gap: 12px; }
+    .cp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .cp-field label { display: block; font-size: 12px; font-weight: 650; color: var(--text-body); margin-bottom: 5px; }
+    .cp-input, .cp-textarea, .cp-select {
+      width: 100%; border: 1px solid var(--border); background: var(--bg-subtle); color: var(--text-main);
+      border-radius: 8px; padding: 8px 10px; font-size: 13px; font-family: inherit;
+    }
+    .cp-textarea { min-height: 76px; resize: vertical; line-height: 1.5; }
+    .cp-input:focus, .cp-textarea:focus, .cp-select:focus {
+      outline: 2px solid var(--accent-soft); border-color: var(--accent); background: var(--bg-card);
+    }
+    .cp-checks { display: flex; flex-direction: column; gap: 7px; margin: 4px 0 6px; }
+    .cp-summary-list { margin: 0; padding-left: 18px; color: var(--text-body); font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
+    .cp-dns-item { display: block; }
+    .cp-dns-item a { color: var(--accent); text-underline-offset: 3px; }
+    .cp-templates-card { margin-top: 18px; }
+    .tracker-stack { display: grid; gap: 16px; }
+    .tracker-columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+    .tracker-toolbar, .tracker-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .tracker-toolbar { justify-content: space-between; }
+    .tracker-actions > input[type="url"] { flex: 1 1 15rem; }
+    .tracker-case { padding: 0; }
+    .tracker-case summary { cursor: pointer; padding: 16px; }
+    .tracker-case summary strong { overflow-wrap: anywhere; }
+    .tracker-case summary .level-pill { margin-inline-start: 8px; white-space: normal; }
+    .tracker-case summary .tracker-overdue-badge { color: #922d20; background: #fff1e9; }
+    .tracker-case-body { padding: 0 16px 16px; }
+    .tracker-case-body h3 { margin: 0 0 8px; font-size: 15px; }
+    .tracker-case-body .btn + .btn { margin-inline-start: 6px; }
+    .tracker-case-body p, .tracker-case-body li, #trMatches { overflow-wrap: anywhere; }
+    .tracker-events { padding-inline-start: 22px; }
+    .tracker-events li + li { margin-block-start: 8px; }
+    .tracker-deadline { margin: 6px 0; }
+    .tracker-deadline[data-overdue="true"] { color: #922d20; background: #fff1e9; border-radius: 6px; padding: 7px 9px; font-weight: 700; }
+    .tracker-draft { width: 100%; min-height: 250px; }
+    #trDraftSection, .tracker-case, #trMatchHeading, #fpSelfHeading, #fpSelfSummaryBox, .fp-self-group, .fp-self-history { scroll-margin-top: 84px; }
+    #trAuth { max-width: 36rem; }
+    #trMatches form { margin-top: 12px; }
+    @media (max-width: 760px) { .tracker-columns { grid-template-columns: 1fr; } }
+    .cp-tpl-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .cp-tpl-tabs [aria-pressed="true"] { background: var(--accent-soft); border-color: var(--border-hero); color: var(--accent); }
+    .cp-tpl-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; font-size: 12.5px; color: var(--text-muted); }
+    .cp-tpl-meta a { color: var(--accent); text-underline-offset: 3px; }
+    .cp-pre {
+      margin: 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--bg-subtle); color: var(--text-main); font-size: 12.5px; line-height: 1.55;
+      white-space: pre-wrap; word-break: break-word; max-height: 440px; overflow: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, "PingFang TC", monospace;
+    }
+
+    @media (max-width: 960px) {
+      .fp-hero { align-items: stretch; gap: 12px; }
+      #fingerprintPanel .workspace, #complaintPanel .workspace { align-items: stretch; }
+      .cp-row { grid-template-columns: 1fr; }
+    }
+
+    .help-label { display:flex; align-items:center; flex-wrap:wrap; gap:4px 6px; margin-bottom:4px; }
+    .help-label > .field-label { margin:0; }
+    .help-button {
+      display:inline-grid; place-items:center; flex:none;
+      width:28px; height:28px; padding:0; border:1px solid transparent;
+      border-radius:50%; background:transparent; color:#215e4c; font:600 17px/1 system-ui; cursor:pointer;
+    }
+    .help-button:hover, .help-button:focus-visible { outline:2px solid #215e4c; outline-offset:1px; }
+    .help-popover {
+      position:fixed; inset:auto; margin:0; box-sizing:border-box;
+      width:max-content; max-width:min(320px, calc(100vw - 24px)); overflow:auto;
+      padding:10px 12px; border:1px solid #28604f; border-radius:8px;
+      color:#143d31; background:#f2fbf6; box-shadow:0 5px 18px #173d302e;
+      font:500 14px/1.55 system-ui; text-align:left; overflow-wrap:anywhere;
+    }
+  </style>
+</head>
+<body>
+  <!-- Hidden File Inputs -->
+  <input type="file" id="videoInput" class="sr-only" accept="video/*,.mp4,.mov,.m4v,.webm,.mkv,.avi" />
+  <input type="file" id="appendPhotoInput" class="sr-only" multiple accept="image/*,.heic,.HEIC" />
+  <input type="file" id="replacePhotoInput" class="sr-only" multiple accept="image/*,.heic,.HEIC" />
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#236350" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 4v16h18M6 15l4-4 4 3 6-7" />
+          </svg>
+        </div>
+        <span class="brand-title">人臉比對</span>
+      </div>
+      <div class="local-badge" title="所有檔案與特徵僅於這台電腦的本機暫存區處理，不上傳到任何外部伺服器">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#236350" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5zM12 14v3" />
+        </svg>
+        <span>資料只在本機處理</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tool-nav" aria-label="比對功能">
+      <button type="button" class="btn" id="showFace" aria-pressed="true" aria-controls="facePanel">人臉比對</button>
+      <button type="button" class="btn" id="showFingerprints" aria-pressed="false" aria-controls="fingerprintPanel">已知影像指紋</button>
+      <button type="button" class="btn" id="showComplaint" aria-pressed="false" aria-controls="complaintPanel">匯出申訴包</button>
+      <button type="button" class="btn" id="showTracker" aria-pressed="false" aria-controls="trackerPanel">下架追蹤簿</button>
+    </nav>
+
+    <div id="appNotices" role="status" hidden style="margin:0 0 12px;padding:10px 14px;border:1px solid #d9b86c;border-radius:9px;background:#fff7e3;font-size:14px"></div>
+
+    <div id="facePanel">
+    <!-- Hero Result Banner -->
+    <section class="hero" aria-live="polite">
+      <div class="hero-copy">
+        <div class="hero-eyebrow">比對結果</div>
+        <h1 class="hero-headline" id="heroHeadline">準備好開始比對</h1>
+        <p class="hero-sub" id="heroSub">選一部影片。工具會先列出可能相似的片段，你可以再決定要不要看。</p>
+        <div class="hero-disclaimer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#236350" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 10v7M12 6v.1M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z" />
+          </svg>
+          <span>比對結果不能當證據。請自行查看確認。</span>
+        </div>
+      </div>
+
+      <div class="hero-status-card">
+        <div class="status-top">
+          <div class="status-label-wrap">
+            <span class="status-dot busy" id="statusDot"></span>
+            <span class="status-text" id="statusText">載入模型中…</span>
+          </div>
+          <span class="status-pct num" id="statusPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="status-device">
+          <span id="deviceText">裝置  偵測中…</span>
+          <span class="num" id="elapsedText"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <div class="col-left">
+        <!-- Video Card -->
+        <section class="card" id="card-video">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">待確認影片</h2>
+              <div class="card-sub">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#236350" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 4h16v16H4zM7 4v16M17 4v16M4 9h3m-3 6h3m10-6h3m-3 6h3" />
+                </svg>
+                <span id="videoFilename">尚未選擇影片</span>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-ghost hidden" id="clearVideoBtn" title="立即刪除本機暫存影片與縮圖">清除暫存</button>
+              <button type="button" class="btn" id="pickVideoBtn">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#40584B" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 4h16v16H4zM7 4v16M17 4v16M4 9h3m-3 6h3m10-6h3m-3 6h3" />
+                </svg>
+                <span id="pickVideoLabel">選擇影片</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="video-shell" id="videoShell">
+            <div class="video-stage" id="videoStage">
+              <video id="videoPlayer" class="hidden" playsinline preload="metadata"></video>
+              <canvas id="faceBoxCanvas" class="face-box-canvas hidden" aria-hidden="true"></canvas>
+
+              <button type="button" class="veil-toggle-pill hidden" id="hideVideoPill">隱藏畫面</button>
+
+              <!-- Empty Dropzone Overlay -->
+              <div class="stage-overlay" id="emptyOverlay">
+                <div class="overlay-icon" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E4EFE7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+                  </svg>
+                </div>
+                <p class="overlay-title">把影片拖到這裡，或點下方選取</p>
+                <p class="overlay-desc">支援 MP4、MOV、M4V、WebM、MKV、AVI。影片只暫存在這台裝置。結束工具時會清除。</p>
+                <button type="button" class="overlay-btn" id="dropPickBtn">選擇影片開始比對</button>
+              </div>
+
+              <!-- Analyzing Overlay -->
+              <div class="stage-overlay hidden" id="analyzingOverlay">
+                <div class="overlay-icon" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E4EFE7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 4v16h18M6 15l4-4 4 3 6-7" />
+                  </svg>
+                </div>
+                <p class="overlay-title" id="analyzingTitle">正在這台裝置比對人臉…</p>
+                <p class="overlay-desc" id="analyzingDesc">完成後會顯示找到幾段。影片不會自動播放。</p>
+              </div>
+
+              <!-- Protective Veil Overlay (after analysis done, before user chooses to reveal) -->
+              <div class="stage-overlay veil hidden" id="veilOverlay">
+                <div class="overlay-icon" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E4EFE7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7l7-4z" />
+                  </svg>
+                </div>
+                <p class="overlay-title" id="veilTitle">畫面預設保持隱藏</p>
+                <p class="overlay-desc" id="veilDesc">想看時可以點開影片，或選一個片段直接跳到開頭。</p>
+                <button type="button" class="overlay-btn" id="revealVideoBtn">點開查看影片</button>
+              </div>
+            </div>
+
+            <div class="player-controls">
+              <button type="button" class="ctrl-btn" id="playBtn" disabled aria-label="播放或暫停">
+                <svg id="playIcon" width="16" height="16" viewBox="0 0 24 24" fill="#236350" stroke="#236350" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m8 5 11 7-11 7z" />
+                </svg>
+              </button>
+              <span class="time-cur num" id="curTimeLabel">00:00.0</span>
+              <input type="range" class="seek-range" id="seekBar" min="0" max="100" step="0.05" value="0" disabled aria-label="影片時間軸" />
+              <span class="time-dur num" id="durTimeLabel">00:00</span>
+              <button type="button" class="ctrl-btn" id="muteBtn" disabled aria-label="靜音切換">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#40584B" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 9v6h4l5 4V5L8 9H4m12 0a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12" />
+                </svg>
+              </button>
+              <button type="button" class="ctrl-btn" id="fullscreenBtn" disabled aria-label="全螢幕">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#40584B" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Timeline Card -->
+        <section class="card" id="card-timeline">
+          <div class="timeline-head">
+            <h2 class="card-title">全片相似度時間軸</h2>
+            <div class="legend-row">
+              <span class="legend-item suspect">
+                <span class="legend-swatch suspect"></span>
+                <span id="legendSuspect" class="num">疑似本人 ≥ 0.26</span>
+              </span>
+              <span class="legend-item high">
+                <span class="legend-swatch high"></span>
+                <span id="legendHigh" class="num">高度疑似 ≥ 0.31</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="timeline-y-caption">相似度</div>
+          <div class="timeline-svg-wrap">
+            <svg id="timelineSvg" class="timeline-svg" viewBox="0 0 784 166" role="img" aria-label="全片相似度時間軸折線圖"></svg>
+          </div>
+          <div class="timeline-foot" id="timelineFoot">選取右側的片段，播放器就會移到該段開頭。</div>
+        </section>
+      </div>
+
+      <div class="col-right">
+        <!-- Reference Photos Card -->
+        <section class="card" id="card-refs">
+          <div class="card-header">
+            <h2 class="card-title">參考照片</h2>
+            <div class="btn-row">
+              <button type="button" class="btn btn-ghost" id="toggleRefBlurBtn" title="參考照片縮圖預設模糊，點一下切換顯示或模糊">顯示縮圖</button>
+              <button type="button" class="btn btn-ghost hidden" id="resetRefsBtn" title="清除本次上傳的照片">清除上傳</button>
+            </div>
+          </div>
+
+          <div class="ref-source-banner" id="refSourceBanner" data-mode="default" aria-live="polite">
+            <span class="ref-source-dot" aria-hidden="true"></span>
+            <span id="refSourceText">參考照片（載入中…）</span>
+          </div>
+
+          <div class="ref-body">
+            <div class="ref-thumbs" id="refThumbs">
+              <div class="ref-thumb"></div>
+              <div class="ref-thumb"></div>
+              <div class="ref-thumb"></div>
+              <div class="ref-thumb"></div>
+            </div>
+            <div class="ref-meta">
+              <div class="ref-count" id="refCountText">正在讀取參考照片…</div>
+              <span class="quality-pill empty" id="refQualityPill">準備中</span>
+            </div>
+          </div>
+
+          <div class="ref-actions">
+            <button type="button" class="btn" id="appendRefsBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#40584B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span>多加幾張照片</span>
+            </button>
+            <button type="button" class="btn" id="replaceRefsBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#40584B" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
+              </svg>
+              <span>改用這些照片</span>
+            </button>
+          </div>
+          <div class="help-label">
+            <span class="fp-note">要換人時，請選「改用這些照片」。</span>
+            <button type="button" class="help-button" aria-label="加入參考照片說明" aria-describedby="faceRefsHelp" data-help="faceRefsHelp">ⓘ</button>
+            <span id="faceRefsHelp" class="help-popover" role="tooltip" popover="manual">「多加幾張照片」是替同一個人補照片。「改用這些照片」會改成只用新選的照片。請先取得照片中當事人的同意。</span>
+          </div>
+
+          <div class="ref-warnings hidden" id="refWarnings"></div>
+
+          <details class="ref-detail hidden" id="refDetail">
+            <summary id="refDetailSummary">每張照片的結果</summary>
+            <ul class="ref-detail-list" id="refDetailList"></ul>
+          </details>
+
+          <div class="ref-footnote">
+            <span id="refSourceNote">原照片不會改動。縮圖預設模糊。</span>
+            <span id="refFilterNote"></span>
+          </div>
+        </section>
+
+        <!-- Collapsible Advanced Settings Card (closed by default per requirement #4) -->
+        <section class="card settings-card" id="card-settings">
+          <details class="settings-details" id="advancedSettings">
+            <summary>
+              <span class="settings-summary-left">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#236350" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 6h18m-18 6h18m-18 6h18M8 3v6m8 0v6m-7 0v6" />
+                </svg>
+                <span>進階設定</span>
+              </span>
+              <span class="settings-summary-right">
+                <span id="settingsSummaryText" class="num">相似度 0.26／0.31・至少 10%・每秒 5 張</span>
+                <svg class="settings-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#52685C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </span>
+            </summary>
+
+            <div class="settings-body">
+              <div class="settings-grid">
+                <div>
+                  <div class="help-label">
+                    <span class="field-label">人臉辨識方式</span>
+                    <button type="button" class="help-button" aria-label="人臉辨識方式說明" aria-describedby="faceModelHelp" data-help="faceModelHelp">ⓘ</button>
+                    <span id="faceModelHelp" class="help-popover" role="tooltip" popover="manual">工具會先找出影片畫面中的臉，再和參考照片比較像不像。</span>
+                  </div>
+                  <div id="modelControlWrap"></div>
+                </div>
+
+                <div>
+                  <div class="help-label">
+                    <span class="field-label">相似度門檻</span>
+                    <button type="button" class="help-button" aria-label="相似度門檻說明" aria-describedby="faceScoreHelp" data-help="faceScoreHelp">ⓘ</button>
+                    <span id="faceScoreHelp" class="help-popover" role="tooltip" popover="manual">決定臉要多像才會標記。調高比較不容易認錯，也比較容易漏掉。預設 0.26 表示請看一眼，0.31 表示更像。兩種結果都不能當證據。調整後會立即更新結果。</span>
+                  </div>
+                  <div class="thr-grid">
+                    <div class="thr-item">
+                      <label for="suspectSlider" class="field-label" style="margin-bottom:2px;color:#785218;">疑似本人</label>
+                      <div class="thr-row">
+                        <input type="range" id="suspectSlider" class="suspect-range" min="0.15" max="0.50" step="0.01" value="0.26" aria-describedby="faceScoreHelp" />
+                        <span class="thr-val suspect num" id="suspectVal">0.26</span>
+                      </div>
+                    </div>
+                    <div class="thr-item">
+                      <label for="highSlider" class="field-label" style="margin-bottom:2px;color:#215E4C;">高度疑似</label>
+                      <div class="thr-row">
+                        <input type="range" id="highSlider" class="high-range" min="0.20" max="0.60" step="0.01" value="0.31" aria-describedby="faceScoreHelp" />
+                        <span class="thr-val high num" id="highVal">0.31</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="help-label">
+                    <label for="voteRatioSlider" class="field-label">至少幾成畫面夠像</label>
+                    <button type="button" class="help-button" aria-label="畫面比例說明" aria-describedby="faceRatioHelp" data-help="faceRatioHelp">ⓘ</button>
+                    <span id="faceRatioHelp" class="help-popover" role="tooltip" popover="manual">同一張臉出現的畫面中，至少要有多少比例夠像，才會列入結果。調整後會立即更新結果。</span>
+                  </div>
+                  <div class="thr-row">
+                    <input type="range" id="voteRatioSlider" class="ratio-range" min="0.05" max="0.60" step="0.01" value="0.10" aria-describedby="faceRatioHelp voteRuleText" />
+                    <span class="thr-val ratio num" id="voteRatioVal">10%</span>
+                  </div>
+                </div>
+
+                <div class="settings-divider"></div>
+
+                <div class="settings-meta-row">
+                  <div class="help-label">
+                    <label for="fpsSelect" class="field-label">取樣率</label>
+                    <button type="button" class="help-button" aria-label="取樣率說明" aria-describedby="faceSamplingHelp" data-help="faceSamplingHelp">ⓘ</button>
+                    <span id="faceSamplingHelp" class="help-popover" role="tooltip" popover="manual">每秒檢查幾張畫面。檢查越多張，比對通常越久。變更後要重新比對影片。</span>
+                  </div>
+                  <select id="fpsSelect" class="fps-select" aria-describedby="faceSamplingHelp">
+                    <option value="1">每秒 1 張</option>
+                    <option value="2">每秒 2 張</option>
+                    <option value="5" selected>每秒 5 張</option>
+                    <option value="10">每秒 10 張</option>
+                  </select>
+                </div>
+
+                <div class="settings-meta-row">
+                  <div class="help-label">
+                    <span class="field-label">怎麼判定</span>
+                    <button type="button" class="help-button" aria-label="判定方式說明" aria-describedby="voteRuleText" data-help="voteRuleText">ⓘ</button>
+                    <span id="voteRuleText" class="help-popover" role="tooltip" popover="manual">同一張臉至少要出現在 3 張受檢畫面。其中至少 10% 的畫面要達到 0.26，才會標記片段。片段中至少 10% 的畫面達到 0.31，就會標為高度疑似。</span>
+                  </div>
+                </div>
+
+                <div class="settings-meta-row">
+                  <div class="help-label">
+                    <span class="field-label">顯示人臉框</span>
+                    <button type="button" class="help-button" aria-label="人臉框說明" aria-describedby="faceBoxHelp" data-help="faceBoxHelp">ⓘ</button>
+                    <span id="faceBoxHelp" class="help-popover" role="tooltip" popover="manual">綠框表示工具標記的臉，灰框表示未標記的臉。請自行看影片確認。</span>
+                  </div>
+                  <label class="settings-toggle-option" for="showFaceBoxesToggle">
+                    <input type="checkbox" id="showFaceBoxesToggle" checked />
+                    <span>在影片上標記臉的位置</span>
+                  </label>
+                </div>
+
+                <div class="reanalyze-row hidden" id="reanalyzeRow">
+                  <button type="button" class="btn btn-primary" id="reanalyzeBtn">套用取樣率並重新比對</button>
+                </div>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- Hit Segments Card -->
+        <section class="card" id="card-clips">
+          <div class="card-header">
+            <h2 class="card-title">查看片段</h2>
+          </div>
+          <div class="report-row hidden" id="reportRow">
+            <button type="button" class="btn" id="reportBtn">下載詳細結果</button>
+          </div>
+          <p class="clips-hint" id="reviewRecordWarning" role="status" hidden></p>
+          <p class="clips-hint hidden" id="clipsBlurHint">縮圖預設模糊，點一下縮圖可切換顯示或模糊。</p>
+          <div class="clips-actions hidden" id="clipsActions">
+            <select class="btn" id="clipSort" aria-label="片段排序">
+              <option value="time">依出現時間</option>
+              <option value="similarity">最高相似度（低到高）</option>
+            </select>
+            <button type="button" class="btn" id="excludeSelected" disabled>排除勾選的片段</button>
+          </div>
+          <div class="clips-list" id="clipsList">
+            <div class="clips-empty">
+              上傳並比對影片後，值得查看的片段會列在這裡。
+            </div>
+          </div>
+          <details class="review-clips" id="reviewClips" hidden>
+            <summary id="reviewClipsSummary">待人工複核</summary>
+            <p class="clips-hint">這些片段通過 0.22 分的複核下限。確認是你之後，才會計入命中並放入申訴包。</p>
+            <div class="clips-list" id="reviewClipsList"></div>
+          </details>
+          <details class="excluded-clips" id="excludedClips" hidden>
+            <summary id="excludedClipsSummary">已排除的片段</summary>
+            <p class="clips-hint">重新比對相同影片時，如果至少有一張用上的參考照片相同，工具會沿用已儲存的排除與確認。</p>
+            <div class="clips-list" id="excludedClipsList"></div>
+          </details>
+        </section>
+      </div>
+    </div>
+
+    <div class="footer-note">限課堂與非商業研究使用。影片和截取的畫面只暫存在本機。結束工具時會刪除。</div>
+    </div>
+
+    <div id="fingerprintPanel" hidden>
+      <section class="hero fp-hero" aria-labelledby="fpHeading">
+        <div class="hero-copy">
+          <h1 class="hero-headline" id="fpHeading">已知影像指紋</h1>
+          <p class="hero-sub">替手上的照片或影片建立指紋，再找可疑檔案裡是否有相同畫面。</p>
+          <p class="fp-note">處理都在這台裝置完成，不會上傳。指紋比對不保留畫面。自我測試的副本會留在本機，直到你刪除。</p>
+        </div>
+        <div class="fp-count" aria-live="polite">
+          <strong class="num" id="fpCount">0 枚指紋</strong>
+          <span class="fp-note" id="fpFileCount">來自 0 個檔案</span>
+        </div>
+      </section>
+
+      <section class="card settings-card" aria-label="影像指紋進階設定">
+        <details class="settings-details" id="fpAdvancedSettings">
+          <summary>
+            <span class="settings-summary-left">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#236350" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 6h18m-18 6h18m-18 6h18M8 3v6m8 0v6m-7 0v6" />
+              </svg>
+              <span>進階設定</span>
+            </span>
+            <span class="settings-summary-right">
+              <span id="fpSamplingSummary" class="num">自動選擇檢查間隔</span>
+              <svg class="settings-chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#52685C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </span>
+          </summary>
+          <div class="settings-body">
+            <div class="settings-grid">
+              <div>
+                <div class="help-label">
+                  <label for="fpSampleInterval" class="field-label">隔多久檢查一張</label>
+                  <button type="button" class="help-button" aria-label="檢查間隔說明" aria-describedby="fpSamplingHint" data-help="fpSamplingHint">ⓘ</button>
+                  <span id="fpSamplingHint" class="help-popover" role="tooltip" popover="manual">間隔越短，檢查的畫面越多，比對影片通常也會更久。</span>
+                </div>
+                <select class="cp-input" id="fpSampleInterval" aria-describedby="fpSamplingHint" disabled>
+                  <option value="auto">自動沿用已知影片</option>
+                </select>
+              </div>
+            </div>
+            <hr class="fp-settings-divider" />
+            <div class="settings-grid">
+              <div class="fp-rot-row">
+                <label class="fp-hide-option fp-rot-toggle">
+                  <input type="checkbox" id="fpAllowRotation" checked />
+                  歪一點時轉正再比
+                </label>
+                <div>
+                  <div class="help-label">
+                    <label for="fpMaxRotationAngle" class="field-label">轉正角度上限</label>
+                    <button type="button" class="help-button" aria-label="轉正角度說明" aria-describedby="fpRotationHint" data-help="fpRotationHint">ⓘ</button>
+                    <span id="fpRotationHint" class="help-popover" role="tooltip" popover="manual">原方向比不到時，工具會把稍微歪斜的畫面轉正再比。預設最多轉 ±12°。</span>
+                  </div>
+                  <select class="cp-input" id="fpMaxRotationAngle" aria-describedby="fpRotationHint">
+                    <option value="6">±6°（較快）</option>
+                    <option value="10">±10°</option>
+                    <option value="12" selected>±12°（預設）</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <hr class="fp-settings-divider" />
+            <div class="settings-grid">
+              <div class="fp-rot-row">
+                <label class="fp-hide-option fp-rot-toggle">
+                  <input type="checkbox" id="fpEnableStage2Orb" checked />
+                  第二關找裁切、貼圖遮擋或翻拍
+                </label>
+                <button type="button" class="help-button" aria-label="第二關說明" aria-describedby="fpStage2OrbHint" data-help="fpStage2OrbHint">ⓘ</button>
+                <span id="fpStage2OrbHint" class="help-popover" role="tooltip" popover="manual">第一關比不到時，再找經過裁切、貼圖遮擋或翻拍的照片與截圖。找到也要看圖確認。第二關的比對資料只留在本機。</span>
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <div class="workspace">
+        <section class="card" aria-labelledby="fpLibraryHeading">
+          <div class="card-header"><h2 class="card-title" id="fpLibraryHeading">建立指紋清單</h2></div>
+          <div class="help-label">
+            <span class="fp-note">先加入你手上已有的照片或影片。</span>
+            <button type="button" class="help-button" aria-label="建立指紋說明" aria-describedby="fpLibraryHelp" data-help="fpLibraryHelp">ⓘ</button>
+            <span id="fpLibraryHelp" class="help-popover" role="tooltip" popover="manual">工具會為整張和局部畫面建立指紋。也會嘗試略過固定的黑邊或白邊，方便比對截圖。</span>
+          </div>
+          <input type="file" id="fpFiles" hidden multiple accept="image/*,video/*,.heic,.m4v,.mkv,.avi" />
+          <input type="file" id="fpImport" hidden accept="application/json,.json" />
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="fpPick">選擇照片或影片</button>
+            <button type="button" class="btn" id="fpImportPick">匯入指紋 JSON</button>
+          </div>
+          <p class="fp-state" role="status" id="fpLibraryStatus"></p>
+          <div class="fp-settings">
+            <label class="fp-hide-option"><input type="checkbox" id="fpHide" checked />隱藏畫面與匯出檔中的檔名</label>
+            <button type="button" class="btn btn-ghost" id="fpClear" disabled>清空清單</button>
+          </div>
+          <p class="fp-note" id="fpEmpty">指紋會暫存在記憶體。若想下次繼續比對，可先匯出 JSON。</p>
+          <ul class="fp-list" id="fpLibrary"></ul>
+          <div id="fpExports" hidden>
+            <label class="fp-hide-option"><input type="checkbox" id="fpExportLocalFeatures" autocomplete="off" />JSON 含本機局部特徵，可反推出大致畫面，請勿傳給他人</label>
+            <div class="btn-row">
+              <a class="btn fp-download" id="fpExportJson" href="/api/fingerprint/export?format=json" download>匯出 JSON</a>
+              <a class="btn fp-download" href="/api/fingerprint/export?format=csv" download>匯出 CSV</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="fpMatchHeading">
+          <div class="card-header"><h2 class="card-title" id="fpMatchHeading">比對可疑檔案</h2></div>
+          <div class="help-label">
+            <span class="fp-note">選照片、截圖或影片。比對結果請自行確認，不能當證據。</span>
+            <button type="button" class="help-button" aria-label="比對可疑檔案說明" aria-describedby="fpMatchHelp" data-help="fpMatchHelp">ⓘ</button>
+            <span id="fpMatchHelp" class="help-popover" role="tooltip" popover="manual">新建的影片指紋可以比對部分裁切過的截圖。兩部影片互相比對時，雙方都要有至少兩張夠清楚的受檢畫面。</span>
+          </div>
+          <input type="file" id="fpQuery" hidden accept="image/*,video/*,.heic,.m4v,.mkv,.avi" />
+          <button type="button" class="btn btn-primary" id="fpMatchPick" disabled>選擇可疑檔案</button>
+          <p class="fp-state" role="status" id="fpMatchStatus"></p>
+          <ul class="fp-list" id="fpResults"></ul>
+        </section>
+      </div>
+
+      <section class="card fp-self" aria-labelledby="fpSelfHeading">
+        <div class="card-header"><h2 class="card-title" id="fpSelfHeading">指紋自我測試</h2></div>
+        <div class="help-label">
+          <span class="fp-note">看看照片或影片改過之後，工具還認不認得。</span>
+          <button type="button" class="help-button" aria-label="自我測試說明" aria-describedby="fpSelfHowHelp" data-help="fpSelfHowHelp">ⓘ</button>
+          <span id="fpSelfHowHelp" class="help-popover" role="tooltip" popover="manual">工具會做出壓縮、縮小、裁切或加字的副本。也可以加一張無關照片，看工具會不會認錯。一般畫面指紋用 256 個點比對，預設相差 31 點以內就會標記。單靠這種指紋無法還原原圖。</span>
+        </div>
+        <p class="fp-note">測試會把原檔副本和改過的檔案存在本機。<strong>按這頁的刪除才會移除</strong>。預覽預設模糊，點一下可看清楚。</p>
+        <div class="help-label">
+          <span class="fp-note">畫面改動太多，可能會比不到。</span>
+          <button type="button" class="help-button" aria-label="比對限制說明" aria-describedby="fpSelfLimitsHelp" data-help="fpSelfLimitsHelp">ⓘ</button>
+          <span id="fpSelfLimitsHelp" class="help-popover" role="tooltip" popover="manual">浮水印蓋滿畫面、嚴重模糊、同時裁切和大幅調色，都可能比不到。第二關可以再試裁切、貼圖遮擋或翻拍的照片。換臉影片可改用「人臉比對」。</span>
+        </div>
+
+        <div class="fp-self-storage" aria-label="自我測試紀錄存放位置">
+          <div class="fp-self-storage-row">
+            <div>
+              <strong>紀錄存放位置</strong> <button type="button" class="help-button" aria-label="紀錄存放位置說明" aria-describedby="fpStorageHelp" data-help="fpStorageHelp">ⓘ</button><span id="fpStorageHelp" class="help-popover" role="tooltip" popover="manual">紀錄資料夾的權限只開放給這台電腦的目前帳號。預設放在家目錄，避開可能會與 iCloud 同步的桌面及文件資料夾。</span>
+              <span class="fp-self-storage-path" id="fpSelfStoragePath">讀取中…</span>
+            </div>
+            <button type="button" class="btn btn-ghost" id="fpSelfStorageEditBtn">更改存放位置</button>
+          </div>
+          <div class="fp-self-storage-editor" id="fpSelfStorageEditor" hidden>
+            <input type="text" class="cp-input" id="fpSelfStorageInput" placeholder="例如 ~/性影像追蹤_自我測試紀錄" aria-label="自我測試紀錄資料夾路徑" />
+            <button type="button" class="btn btn-primary" id="fpSelfStorageSave">儲存位置</button>
+            <button type="button" class="btn" id="fpSelfStorageReset">恢復預設</button>
+            <button type="button" class="btn btn-ghost" id="fpSelfStorageCancel">取消</button>
+          </div>
+          <p class="fp-self-icloud-warn" id="fpSelfIcloudWarning" hidden></p>
+        </div>
+
+        <input type="file" id="fpSelfSource" hidden accept="image/*,video/*,.heic,.m4v,.mkv,.avi" />
+        <input type="file" id="fpSelfControl" hidden accept="image/*,.heic" />
+        <div class="btn-row fp-self-actions">
+          <button type="button" class="btn" id="fpSelfPick">選擇原始照片或短片</button>
+          <button type="button" class="btn" id="fpSelfControlPick">選擇無關照片（選填）</button>
+          <button type="button" class="btn btn-ghost" id="fpSelfControlClear" hidden>移除對照照片</button>
+          <button type="button" class="btn btn-primary" id="fpSelfRun" disabled>開始自我測試</button>
+        </div>
+        <p class="fp-state" role="status" id="fpSelfStatus"></p>
+
+        <div class="fp-self-summary-box" id="fpSelfSummaryBox" hidden>
+          <p class="fp-self-summary-headline" id="fpSelfSummaryHeadline"></p>
+          <p class="fp-self-summary-sub" id="fpSelfSummarySub"></p>
+          <p class="fp-self-summary-sub" id="fpSelfResizeNote" hidden></p>
+        </div>
+
+        <div class="fp-self-toolbar" id="fpSelfToolbar" hidden>
+          <p class="fp-self-privacy-banner">以下畫面是原檔改過的副本，已存在本機。按刪除才會移除。下載後請只存在自己的裝置，不要傳給不信任的人。</p>
+          <div class="fp-self-toolbar-actions">
+            <button type="button" class="btn btn-primary" id="fpSelfDownloadAll">全部下載（ZIP，含 README.txt）</button>
+            <button type="button" class="btn" id="fpSelfRevealFinder">開啟所在資料夾</button>
+            <button type="button" class="btn" id="fpSelfToggleAllBlur">全部顯示清晰</button>
+            <button type="button" class="btn btn-danger-ghost" id="fpSelfDeleteCurrent">刪除此筆紀錄</button>
+          </div>
+        </div>
+
+        <div id="fpSelfResultGroups" hidden>
+          <section class="fp-self-group" id="fpSelfVariantsSection" aria-labelledby="fpSelfVariantsHeading">
+            <div class="fp-self-group-head">
+              <h3 class="fp-self-group-title" id="fpSelfVariantsHeading">原檔的變形版本（應該認得出來）</h3>
+              <span class="fp-self-group-hint">對原檔做壓縮、縮圖、裁切、加黑邊等處理後的比對結果</span>
+            </div>
+            <ul class="fp-list" id="fpSelfVariantResults"></ul>
+          </section>
+
+          <section class="fp-self-group" id="fpSelfControlSection" aria-labelledby="fpSelfControlHeading">
+            <div class="fp-self-group-head">
+              <h3 class="fp-self-group-title" id="fpSelfControlHeading">無關照片對照（應該認不出來）</h3>
+              <span class="fp-self-group-hint">確認工具不會把完全不同的照片誤認成同一份</span>
+            </div>
+            <p class="fp-note" id="fpSelfControlEmpty" hidden>本次未加選無關照片對照；下次可加選一張完全無關的照片，驗證工具不會誤認。</p>
+            <ul class="fp-list" id="fpSelfControlResults"></ul>
+          </section>
+        </div>
+
+        <p class="fp-note fp-self-limit" id="fpSelfLimit" hidden></p>
+
+        <section class="fp-self-history" id="fpSelfHistorySection" aria-labelledby="fpSelfHistoryHeading">
+          <div class="fp-self-history-head">
+            <h3 class="fp-self-history-title" id="fpSelfHistoryHeading">測試紀錄（共 0 筆）</h3>
+            <button type="button" class="btn btn-danger-ghost" id="fpSelfDeleteAll" disabled>全部刪除</button>
+          </div>
+          <p class="fp-note" id="fpSelfHistoryEmpty">還沒有測試紀錄。測試後，檔案副本和結果會留在這裡，重開工具還看得到。</p>
+          <ul class="fp-list" id="fpSelfHistoryList"></ul>
+        </section>
+      </section>
+
+      <aside class="card fp-privacy" aria-labelledby="fpPrivacyHeading">
+        <div class="card-header">
+          <h2 class="card-title" id="fpPrivacyHeading">如果你想通報</h2>
+          <button type="button" class="btn" id="fpGoComplaint">前往整理離線申訴包</button>
+        </div>
+        <p class="fp-note">如需向 StopNCII.org 提交指紋，請在<a href="https://stopncii.org/create-your-case/" target="_blank" rel="noopener noreferrer">官方申請頁</a>選取照片或影片，由它在你的裝置上產生指紋。本工具匯出的 JSON 與 CSV 供本機研究使用；如需整理台灣衛福部性影像處理中心、iWIN 與美國 TAKE IT DOWN Act 草稿，可切換至「匯出申訴包」。</p>
+      </aside>
+    </div>
+
+    <div id="complaintPanel" hidden>
+      <section class="hero fp-hero" aria-labelledby="cpHeading">
+        <div class="hero-copy">
+          <h1 class="hero-headline" id="cpHeading">離線申訴包</h1>
+          <p class="hero-sub">在這台裝置整理比對線索和中英文申訴草稿。申訴包只附基本指紋和比對摘要。局部畫面的比對資料留在本機。</p>
+          <p class="fp-note">草稿在這台裝置產生。工具不會自動寄出。送出前請先確認內容。</p>
+        </div>
+        <div class="fp-count" aria-live="polite">
+          <strong class="num" id="cpSummaryCount">0 筆指紋 · 0 段人臉</strong>
+          <span class="fp-note" id="cpSummaryDetail">不含影像、縮圖與臉部特徵</span>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <section class="card" aria-labelledby="cpFormHeading">
+          <div class="card-header">
+            <h2 class="card-title" id="cpFormHeading">涉案線索與打包設定</h2>
+            <span class="level-pill suspect">草稿，送出前請確認</span>
+          </div>
+          <div class="cp-form">
+            <div class="cp-field">
+              <div class="help-label">
+                <label for="cpUrls">涉案網址（每行一筆）</label>
+                <button type="button" class="help-button" aria-label="涉案網址說明" aria-describedby="cpUrlsHelp" data-help="cpUrlsHelp">ⓘ</button>
+                <span id="cpUrlsHelp" class="help-popover" role="tooltip" popover="manual">填入你發現影像的網址。下載後，網址會放在本機申訴包裡。</span>
+              </div>
+              <textarea id="cpUrls" class="cp-textarea" placeholder="https://example.com/watch/demo-001"></textarea>
+            </div>
+            <div class="cp-row">
+              <div class="cp-field">
+                <label for="cpSiteName">網站／平台名稱（選填）</label>
+                <input type="text" id="cpSiteName" class="cp-input" placeholder="例如 Example Video" />
+              </div>
+              <div class="cp-field">
+                <label for="cpDiscoveredAt">發現時間</label>
+                <input type="text" id="cpDiscoveredAt" class="cp-input" placeholder="例如 2026-11-30 14:30" />
+              </div>
+            </div>
+            <div class="cp-row">
+              <div class="cp-field">
+                <label for="cpContentType">涉案內容類型</label>
+                <select id="cpContentType" class="cp-select">
+                  <option value="ncii_adult">成人非自願性影像散布</option>
+                  <option value="deepfake_adult">AI 深偽／不實性影像（換臉或合成）</option>
+                  <option value="minor_suspected">疑似涉及未滿 18 歲兒少性影像（優先通報法定保護窗口）</option>
+                </select>
+              </div>
+              <div class="cp-field">
+                <label for="cpUploader">發布者帳號或代號（選填）</label>
+                <input type="text" id="cpUploader" class="cp-input" placeholder="若未知可留空" />
+              </div>
+            </div>
+            <div class="cp-field">
+              <label for="cpNotes">補充說明（選填，本工具不要求輸入真實身分或電話）</label>
+              <textarea id="cpNotes" class="cp-textarea" style="min-height:58px;" placeholder="例如頁面位置、影片段落備註等"></textarea>
+            </div>
+
+            <div class="cp-checks">
+              <label class="fp-hide-option"><input type="checkbox" id="cpHideFilenames" checked />隱藏原始檔名</label>
+              <label class="fp-hide-option"><input type="checkbox" id="cpIncludeFp" checked />加入基本指紋和比對摘要</label>
+              <label class="fp-hide-option"><input type="checkbox" id="cpIncludeFace" checked />加入人臉比對的片段時間和相似度</label>
+              <div class="help-label">
+                <label class="fp-hide-option"><input type="checkbox" id="cpRunDns" />匯出時附上網域查詢結果</label>
+                <button type="button" class="help-button" aria-label="網域查詢說明" aria-describedby="cpDnsHelp" data-help="cpDnsHelp">ⓘ</button>
+                <span id="cpDnsHelp" class="help-popover" role="tooltip" popover="manual">用這台裝置的 DNS 查詢網域，查看是否由 Cloudflare 等服務代理。工具不會開啟該網頁，也不會嘗試找出原始伺服器。</span>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="cpExportBtn">下載離線申訴包（ZIP）</button>
+              <button type="button" class="btn" id="cpPreviewBtn">更新草稿預覽</button>
+              <button type="button" class="btn" id="cpDnsBtn">查詢網域</button>
+              <button type="button" class="btn" id="cpTrackBtn">加入下架追蹤簿</button>
+            </div>
+            <p class="fp-state" role="status" id="cpStatus"></p>
+          </div>
+        </section>
+
+        <div class="col-right">
+          <section class="card" aria-labelledby="cpAutoHeading">
+            <div class="card-header"><h2 class="card-title" id="cpAutoHeading">這次會放進申訴包的資料</h2></div>
+            <ul class="cp-summary-list" id="cpAutoSummary">
+              <li>正在讀取本機指紋與人臉比對摘要…</li>
+            </ul>
+          </section>
+
+          <section class="card" aria-labelledby="cpDnsHeading">
+            <div class="card-header"><h2 class="card-title" id="cpDnsHeading">本機系統 DNS／CDN 判別</h2></div>
+            <p class="fp-note">查詢網域使用的服務，方便找官方檢舉管道。工具不會開啟目標網頁，也不會找原始伺服器。</p>
+            <ul class="fp-list" id="cpDnsResults">
+              <li class="fp-note">尚未執行本機 DNS／CDN 查詢。</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+
+      <section class="card cp-templates-card" aria-labelledby="cpTplHeading">
+        <div class="card-header">
+          <h2 class="card-title" id="cpTplHeading">制式申訴草稿預覽（繁中＋英文）</h2>
+          <span class="level-pill suspect" id="cpTemplateBadge">草稿，送出前請確認</span>
+        </div>
+        <div class="help-label">
+          <span class="fp-note">請確認草稿內容，再送到對應的通報窗口。</span>
+          <button type="button" class="help-button" aria-label="申訴草稿依據說明" aria-describedby="cpTemplateHelp" data-help="cpTemplateHelp">ⓘ</button>
+          <span id="cpTemplateHelp" class="help-popover" role="tooltip" popover="manual">草稿沿用《性侵害犯罪防治法》第 7、13、46 條、《兒少性剝削防制條例》第 8 條、美國 TAKE IT DOWN Act PL 119-12 及 StopNCII、NCMEC Take It Down 的流程。台灣第 13 條的強制移除須由衛福部性影像處理中心、iWIN 或警察機關通知。</span>
+        </div>
+        <div class="cp-tpl-tabs" id="cpTemplateTabs" role="group" aria-label="申訴範本切換"></div>
+        <div class="cp-tpl-meta">
+          <span>官方窗口：<a id="cpTemplatePortal" href="https://siarc.mohw.gov.tw/" target="_blank" rel="noopener noreferrer">https://siarc.mohw.gov.tw/</a></span>
+          <button type="button" class="btn" id="cpTemplateCopy" disabled>複製此份草稿</button>
+        </div>
+        <pre class="cp-pre" id="cpTemplatePre">正在本機產生申訴草稿…</pre>
+      </section>
+    </div>
+
+    <div id="trackerPanel" hidden>
+      <section class="hero fp-hero" aria-labelledby="trHeading">
+        <div class="hero-copy">
+          <h1 class="hero-headline" id="trHeading">下架追蹤簿</h1>
+          <p class="hero-sub">逐一記錄網址、通報進度和下架期限。案件以密碼加密存在這台電腦。</p>
+        </div>
+        <div class="fp-count" id="trCount" hidden><strong class="num">0 筆案件</strong></div>
+      </section>
+      <p class="fp-state" role="status" id="trMessage"></p>
+
+      <section class="card" id="trAuth" aria-labelledby="trAuthHeading">
+        <div class="card-header"><h2 class="card-title" id="trAuthHeading">加密追蹤簿</h2></div>
+        <form class="cp-form" id="trAuthForm" autocomplete="off" hidden>
+          <p class="fp-note" id="trAuthHint"></p>
+          <div class="cp-field">
+            <label for="trPassword">追蹤簿密碼</label>
+            <input class="cp-input" type="password" id="trPassword" maxlength="256" autocomplete="off" required>
+          </div>
+          <div class="cp-field" id="trConfirmGroup" hidden>
+            <label for="trConfirm">確認密碼</label>
+            <input class="cp-input" type="password" id="trConfirm" maxlength="256" autocomplete="off">
+          </div>
+          <div><button class="btn btn-primary" id="trAuthButton" type="submit">解鎖</button></div>
+        </form>
+      </section>
+
+      <div class="tracker-stack" id="trWorkspace" hidden>
+        <section class="card tracker-toolbar" aria-label="追蹤簿操作">
+          <div>
+            <div class="tracker-actions">
+              <button class="btn" id="trExportJson" type="button">匯出 JSON</button>
+              <button class="btn" id="trExportHtml" type="button">匯出 HTML 時間線</button>
+            </div>
+            <p class="fp-note">匯出檔沒有加密，裡面有涉案網址與備註。</p>
+          </div>
+          <button class="btn" id="trLock" type="button">鎖定追蹤簿</button>
+        </section>
+
+        <div class="tracker-columns">
+          <section class="card" aria-labelledby="trCreateHeading">
+            <div class="card-header"><h2 class="card-title" id="trCreateHeading">新增案件</h2></div>
+            <form class="cp-form" id="trCreateForm" autocomplete="off">
+              <div class="cp-field">
+                <label for="trUrl">涉案網址</label>
+                <input class="cp-input" type="url" id="trUrl" maxlength="4000" placeholder="https://example.com/post" required>
+              </div>
+              <div class="cp-row">
+                <div class="cp-field">
+                  <label for="trPlatform">平台（選填）</label>
+                  <input class="cp-input" id="trPlatform" maxlength="160">
+                </div>
+                <div class="cp-field">
+                  <label for="trDiscovered">發現時間</label>
+                  <input class="cp-input" type="datetime-local" id="trDiscovered">
+                </div>
+              </div>
+              <div class="cp-field">
+                <label for="trContent">內容類型</label>
+                <select class="cp-select" id="trContent">
+                  <option value="ncii_adult">成人非自願性影像</option>
+                  <option value="deepfake_adult">不實性影像</option>
+                  <option value="minor_suspected">疑似涉及未滿 18 歲兒少</option>
+                </select>
+              </div>
+              <div class="cp-field">
+                <label for="trNotes">備註（選填）</label>
+                <textarea class="cp-textarea" id="trNotes" maxlength="2000" rows="2"></textarea>
+              </div>
+              <div><button class="btn btn-primary" type="submit">新增網址紀錄</button></div>
+            </form>
+          </section>
+          <div class="tracker-stack">
+            <section class="card" aria-labelledby="trImportHeading">
+              <div class="card-header"><h2 class="card-title" id="trImportHeading">匯入申訴包</h2></div>
+              <p class="fp-note">匯入後會把指紋加到申訴包裡的每個網址。已記錄的網址也會補上新指紋。</p>
+              <form class="cp-form" id="trImportForm">
+                <label for="trImportFile">申訴包 ZIP 或 complaint_pack.json</label>
+                <input id="trImportFile" type="file" accept=".zip,.json" required>
+                <div><button class="btn" type="submit">匯入案件</button></div>
+              </form>
+            </section>
+            <section class="card" aria-labelledby="trMatchHeading">
+              <div class="card-header"><h2 class="card-title" id="trMatchHeading">重新上傳比對</h2></div>
+              <p class="fp-note">選一張照片或一部影片，看看是否和已通報的案件相同。比對後會清除暫存檔。</p>
+              <form class="cp-form" id="trMatchForm">
+                <label for="trMedia">待比對的照片或影片</label>
+                <input id="trMedia" type="file" accept=".jpg,.jpeg,.png,.webp,.bmp,.tif,.tiff,.heic,.mp4,.mov,.m4v,.webm,.mkv,.avi" required>
+                <div><button class="btn" type="submit">比對已通報素材</button></div>
+              </form>
+              <div id="trMatches" aria-live="polite"></div>
+            </section>
+          </div>
+        </div>
+        <section class="tracker-stack" aria-labelledby="trCasesHeading">
+          <h2 class="card-title" id="trCasesHeading">網址紀錄</h2>
+          <div class="tracker-stack" id="trCases"></div>
+        </section>
+        <section class="card" id="trDraftSection" aria-labelledby="trDraftHeading" hidden>
+          <div class="card-header"><h2 class="card-title" id="trDraftHeading">逾期未處理通知草稿</h2></div>
+          <p class="fp-note">草稿，送出前請確認</p>
+          <label class="cp-field" for="trDraft">追加通知內容</label>
+          <textarea id="trDraft" class="cp-textarea tracker-draft" readonly></textarea>
+          <div class="tracker-actions">
+            <button class="btn" type="button" id="trDraftCopy">複製草稿</button>
+            <button class="btn" type="button" id="trDraftClose">收起草稿</button>
+          </div>
+        </section>
+      </div>
+    </div>
+    <p style="margin:24px 0 8px;font-size:12px;color:var(--text-muted)">人臉模型 InsightFace buffalo_l 僅授權非商業研究用途，不得用於商業服務。</p>
+  </main>
+
+  <div class="modal-backdrop" id="replaceModal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="replaceModalTitle" aria-describedby="replaceModalNotice">
+      <div class="modal-header">
+        <h2 class="modal-title" id="replaceModalTitle">改用其他人的參考照片</h2>
+        <button type="button" class="btn btn-ghost modal-close" id="replaceModalCloseBtn" aria-label="關閉視窗">✕</button>
+      </div>
+
+      <div class="modal-notice" id="replaceModalNotice">
+        <strong>使用前請先確認當事人同意</strong>
+        <p>請確認照片中的當事人已同意進行比對；本工具不得用於追蹤或辨識他人。</p>
+      </div>
+
+      <p class="modal-desc">
+        工具會改用這次選的照片，並清除上次比對的結果和之前上傳的照片副本。上傳的照片與縮圖只暫存在本機，結束工具時會刪除。
+      </p>
+
+      <div class="modal-picker">
+        <button type="button" class="btn" id="replacePickFilesBtn">選擇照片（可多選）</button>
+        <span class="modal-file-status" id="replaceFileStatus">尚未選擇照片（支援 JPG、PNG、WebP、HEIC）</span>
+      </div>
+
+      <label class="modal-consent" for="replaceConsentCheck">
+        <input type="checkbox" id="replaceConsentCheck" />
+        <span>我已確認照片中的當事人已同意進行比對；本工具不得用於追蹤或辨識他人。</span>
+      </label>
+
+      <div class="modal-actions">
+        <button type="button" class="btn" id="replaceCancelBtn">取消</button>
+        <button type="button" class="btn btn-primary" id="replaceConfirmBtn" disabled>確認並改用這些照片</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="reportModal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle" aria-describedby="reportModalNotice">
+      <div class="modal-header">
+        <h2 class="modal-title" id="reportModalTitle">下載詳細結果前請留意</h2>
+        <button type="button" class="btn btn-ghost modal-close" id="reportCloseBtn" aria-label="關閉視窗">✕</button>
+      </div>
+      <div class="modal-notice" id="reportModalNotice">
+        <strong>隱私提醒</strong>
+        <p>下載檔預設含影片畫面，可能有私密內容。工具只會遮住偵測到的其他人臉。身體、文字、背景和漏掉的人臉仍看得到。請只存在自己的裝置，不要傳給不信任的人。</p>
+      </div>
+      <p class="modal-desc">報告和表格可離線開啟。內容依目前的比對設定產生。檔案不含臉部特徵、參考照片或原始影片。</p>
+      <label class="modal-consent" for="reportNoFramesCheck">
+        <input type="checkbox" id="reportNoFramesCheck" />
+        <span>不放任何畫面（只有數字與圖表）</span>
+      </label>
+      <label class="modal-consent" for="reportFilenameCheck">
+        <input type="checkbox" id="reportFilenameCheck" />
+        <span>在報告裡放入影片檔名</span>
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="reportCancelBtn">取消</button>
+        <button type="button" class="btn btn-primary" id="reportConfirmBtn">我了解，下載到本機</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="fpSelfDownloadModal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="fpSelfDownloadTitle" aria-describedby="fpSelfDownloadNotice">
+      <div class="modal-header">
+        <h2 class="modal-title" id="fpSelfDownloadTitle">下載變形檔案前請留意</h2>
+        <button type="button" class="btn btn-ghost modal-close" id="fpSelfDownloadClose" aria-label="關閉視窗">✕</button>
+      </div>
+      <div class="modal-notice" id="fpSelfDownloadNotice">
+        <strong>隱私提醒</strong>
+        <p id="fpSelfDownloadReminder">這是你原檔的副本，請只存在自己的裝置，不要傳給不信任的人</p>
+      </div>
+      <p class="modal-desc" id="fpSelfDownloadTarget"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="fpSelfDownloadCancel">取消</button>
+        <button type="button" class="btn btn-primary" id="fpSelfDownloadConfirm">我了解，下載到本機</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="fpSelfDeleteModal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="fpSelfDeleteTitle" aria-describedby="fpSelfDeleteDesc">
+      <div class="modal-header">
+        <h2 class="modal-title" id="fpSelfDeleteTitle">確認刪除自我測試紀錄</h2>
+        <button type="button" class="btn btn-ghost modal-close" id="fpSelfDeleteClose" aria-label="關閉視窗">✕</button>
+      </div>
+      <div class="modal-notice">
+        <strong>永久刪除提醒</strong>
+        <p id="fpSelfDeleteDesc">刪除後將立即從磁碟移除該筆紀錄資料夾（包含原檔副本、變形檔與說明檔），無法復原。</p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="fpSelfDeleteCancel">取消</button>
+        <button type="button" class="btn btn-primary" id="fpSelfDeleteConfirm">確認刪除</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+
+    (() => {
+      let openButton = null;
+      let pinned = false;
+      let closeTimer;
+
+      function currentHelp() {
+        return openButton && document.getElementById(openButton.dataset.help);
+      }
+
+      function closeHelp() {
+        clearTimeout(closeTimer);
+        currentHelp()?.hidePopover();
+        openButton = null;
+        pinned = false;
+      }
+
+      function placeHelp() {
+        const panel = currentHelp();
+        if (!panel) return;
+        if (!openButton.getClientRects().length) {
+          closeHelp();
+          return;
+        }
+        const edge = 12;
+        const gap = 6;
+        const anchor = openButton.getBoundingClientRect();
+        const width = document.documentElement.clientWidth;
+        const height = document.documentElement.clientHeight;
+        if (anchor.bottom < 0 || anchor.top > height) {
+          closeHelp();
+          return;
+        }
+        const below = height - anchor.bottom - edge - gap;
+        const above = anchor.top - edge - gap;
+        const openAbove = panel.scrollHeight + 2 > below && above > below;
+        panel.style.maxHeight = Math.max(0, openAbove ? above : below) + "px";
+        const left = anchor.left + (anchor.width - panel.offsetWidth) / 2;
+        panel.style.left = Math.max(edge, Math.min(left, width - panel.offsetWidth - edge)) + "px";
+        panel.style.top = (openAbove ? anchor.top - gap - panel.offsetHeight : anchor.bottom + gap) + "px";
+      }
+
+      function showHelp(button) {
+        clearTimeout(closeTimer);
+        if (openButton !== button) {
+          closeHelp();
+          openButton = button;
+          currentHelp().showPopover();
+        }
+        placeHelp();
+      }
+
+      function hideAfterPointerLeaves() {
+        clearTimeout(closeTimer);
+        closeTimer = setTimeout(() => {
+          if (!pinned && openButton !== document.activeElement) closeHelp();
+        }, 150);
+      }
+
+      for (const button of document.querySelectorAll(".help-button")) {
+        const panel = document.getElementById(button.dataset.help);
+        button.addEventListener("pointerenter", (event) => {
+          if (event.pointerType === "mouse" && !pinned) showHelp(button);
+        });
+        button.addEventListener("pointerleave", hideAfterPointerLeaves);
+        button.addEventListener("focus", () => showHelp(button));
+        button.addEventListener("blur", () => {
+          if (openButton === button) closeHelp();
+        });
+        button.addEventListener("click", () => {
+          if (openButton === button && pinned) {
+            closeHelp();
+          } else {
+            showHelp(button);
+            pinned = true;
+          }
+        });
+        panel.addEventListener("pointerenter", () => clearTimeout(closeTimer));
+        panel.addEventListener("pointerleave", hideAfterPointerLeaves);
+      }
+      document.addEventListener("pointerdown", (event) => {
+        if (openButton && !openButton.contains(event.target) && !currentHelp().contains(event.target)) closeHelp();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && openButton) closeHelp();
+      });
+      document.addEventListener("toggle", (event) => {
+        if (event.target instanceof HTMLDetailsElement) placeHelp();
+      }, true);
+      window.addEventListener("resize", placeHelp);
+      window.addEventListener("scroll", (event) => {
+        if (event.target !== currentHelp()) placeHelp();
+      }, true);
+    })();
+
+    (() => {
+      const state = {
+        initReady: false,
+        models: [],
+        selectedModel: "arcface",
+        suspectThr: 0.26,
+        highThr: 0.31,
+        voteRatio: 0.10,
+        minTrackLen: 3,
+        fps: 5.0,
+        template: null,
+        deviceLabel: "偵測中…",
+        job: null,
+        selectedSegId: null,
+        checkedClips: new Set(),
+        savingExclusions: false,
+        jobEdits: Promise.resolve(),
+        videoRevealed: false,
+        showFaceBoxes: true,
+        faceBoxRafId: null,
+        refThumbsRevealed: false,
+        pendingReplaceFiles: [],
+        pollTimer: null,
+        rethrTimer: null,
+        playheadSec: 0,
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      const els = {
+        videoInput: $("videoInput"),
+        appendPhotoInput: $("appendPhotoInput"),
+        replacePhotoInput: $("replacePhotoInput"),
+        heroHeadline: $("heroHeadline"),
+        heroSub: $("heroSub"),
+        statusDot: $("statusDot"),
+        statusText: $("statusText"),
+        statusPct: $("statusPct"),
+        progressFill: $("progressFill"),
+        deviceText: $("deviceText"),
+        elapsedText: $("elapsedText"),
+        videoFilename: $("videoFilename"),
+        pickVideoBtn: $("pickVideoBtn"),
+        pickVideoLabel: $("pickVideoLabel"),
+        clearVideoBtn: $("clearVideoBtn"),
+        dropPickBtn: $("dropPickBtn"),
+        videoShell: $("videoShell"),
+        videoStage: $("videoStage"),
+        videoPlayer: $("videoPlayer"),
+        faceBoxCanvas: $("faceBoxCanvas"),
+        emptyOverlay: $("emptyOverlay"),
+        analyzingOverlay: $("analyzingOverlay"),
+        analyzingTitle: $("analyzingTitle"),
+        analyzingDesc: $("analyzingDesc"),
+        veilOverlay: $("veilOverlay"),
+        veilTitle: $("veilTitle"),
+        veilDesc: $("veilDesc"),
+        revealVideoBtn: $("revealVideoBtn"),
+        hideVideoPill: $("hideVideoPill"),
+        playBtn: $("playBtn"),
+        playIcon: $("playIcon"),
+        curTimeLabel: $("curTimeLabel"),
+        seekBar: $("seekBar"),
+        durTimeLabel: $("durTimeLabel"),
+        muteBtn: $("muteBtn"),
+        fullscreenBtn: $("fullscreenBtn"),
+        legendSuspect: $("legendSuspect"),
+        legendHigh: $("legendHigh"),
+        timelineSvg: $("timelineSvg"),
+        timelineFoot: $("timelineFoot"),
+        refSourceBanner: $("refSourceBanner"),
+        refSourceText: $("refSourceText"),
+        refThumbs: $("refThumbs"),
+        refCountText: $("refCountText"),
+        refQualityPill: $("refQualityPill"),
+        refWarnings: $("refWarnings"),
+        refSourceNote: $("refSourceNote"),
+        refFilterNote: $("refFilterNote"),
+        toggleRefBlurBtn: $("toggleRefBlurBtn"),
+        appendRefsBtn: $("appendRefsBtn"),
+        replaceRefsBtn: $("replaceRefsBtn"),
+        resetRefsBtn: $("resetRefsBtn"),
+        replaceModal: $("replaceModal"),
+        replaceModalCloseBtn: $("replaceModalCloseBtn"),
+        replacePickFilesBtn: $("replacePickFilesBtn"),
+        replaceFileStatus: $("replaceFileStatus"),
+        replaceConsentCheck: $("replaceConsentCheck"),
+        replaceCancelBtn: $("replaceCancelBtn"),
+        replaceConfirmBtn: $("replaceConfirmBtn"),
+        settingsSummaryText: $("settingsSummaryText"),
+        modelControlWrap: $("modelControlWrap"),
+        suspectSlider: $("suspectSlider"),
+        highSlider: $("highSlider"),
+        voteRatioSlider: $("voteRatioSlider"),
+        suspectVal: $("suspectVal"),
+        highVal: $("highVal"),
+        voteRatioVal: $("voteRatioVal"),
+        fpsSelect: $("fpsSelect"),
+        voteRuleText: $("voteRuleText"),
+        showFaceBoxesToggle: $("showFaceBoxesToggle"),
+        reanalyzeRow: $("reanalyzeRow"),
+        reanalyzeBtn: $("reanalyzeBtn"),
+        clipsBlurHint: $("clipsBlurHint"),
+        clipsList: $("clipsList"),
+        clipsActions: $("clipsActions"),
+        clipSort: $("clipSort"),
+        reviewClips: $("reviewClips"),
+        reviewClipsSummary: $("reviewClipsSummary"),
+        reviewClipsList: $("reviewClipsList"),
+        reviewRecordWarning: $("reviewRecordWarning"),
+        excludeSelected: $("excludeSelected"),
+        excludedClips: $("excludedClips"),
+        excludedClipsSummary: $("excludedClipsSummary"),
+        excludedClipsList: $("excludedClipsList"),
+        refDetail: $("refDetail"),
+        refDetailSummary: $("refDetailSummary"),
+        refDetailList: $("refDetailList"),
+        reportRow: $("reportRow"),
+        reportBtn: $("reportBtn"),
+        reportModal: $("reportModal"),
+        reportCloseBtn: $("reportCloseBtn"),
+        reportCancelBtn: $("reportCancelBtn"),
+        reportConfirmBtn: $("reportConfirmBtn"),
+        reportNoFramesCheck: $("reportNoFramesCheck"),
+        reportFilenameCheck: $("reportFilenameCheck"),
+        toast: $("toast"),
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => els.toast.classList.remove("show"), 3000);
+      }
+
+      function fmtMMSS(sec, withTenths = false) {
+        const s = Math.max(0, Number(sec) || 0);
+        const mins = Math.floor(s / 60);
+        const rem = s - mins * 60;
+        const mm = String(mins).padStart(2, "0");
+        if (withTenths) {
+          const ss = rem.toFixed(1).padStart(4, "0");
+          return `${mm}:${ss}`;
+        }
+        const ss = String(Math.floor(rem)).padStart(2, "0");
+        return `${mm}:${ss}`;
+      }
+
+      function setStatusCard({ dot = "ok", text, pct, device, elapsed = "" }) {
+        els.statusDot.className = "status-dot" + (dot === "busy" ? " busy" : dot === "error" ? " error" : "");
+        els.statusText.textContent = text;
+        const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        els.statusPct.textContent = `${clamped}%`;
+        els.progressFill.style.width = `${clamped}%`;
+        if (device) {
+          state.deviceLabel = device;
+          els.deviceText.textContent = `裝置  ${device}`;
+        }
+        els.elapsedText.textContent = elapsed;
+      }
+
+      function updateSettingsSummary() {
+        const sTxt = state.suspectThr.toFixed(2);
+        const hTxt = state.highThr.toFixed(2);
+        const kPct = Math.round(state.voteRatio * 100);
+        els.settingsSummaryText.textContent = `相似度 ${sTxt}／${hTxt}・至少 ${kPct}%・每秒 ${state.fps} 張`;
+        els.suspectVal.textContent = sTxt;
+        els.highVal.textContent = hTxt;
+        els.voteRatioVal.textContent = `${kPct}%`;
+        els.legendSuspect.textContent = `疑似本人 ≥ ${sTxt}`;
+        els.legendHigh.textContent = `高度疑似 ≥ ${hTxt}`;
+        els.voteRuleText.textContent =
+          `同一張臉至少要出現在 ${state.minTrackLen} 張受檢畫面。其中至少 ${kPct}% 的畫面要達到 ${sTxt}，才會標記片段。片段中至少 ${kPct}% 的畫面達到 ${hTxt}，就會標為高度疑似。`;
+
+        const needsReanalyze =
+          state.job &&
+          state.job.status === "done" &&
+          (Math.abs(state.job.fps - state.fps) > 1e-6 || state.job.model_id !== state.selectedModel);
+        els.reanalyzeRow.classList.toggle("hidden", !needsReanalyze);
+      }
+
+      function renderModels() {
+        els.modelControlWrap.innerHTML = "";
+        const models = (state.models.length
+          ? state.models
+          : [
+              {
+                id: "arcface",
+                label: "ArcFace",
+                description: "InsightFace buffalo_l（SCRFD 偵測 ＋ ArcFace w600k_r50）",
+                available: true,
+                status_note: "已啟用",
+              },
+            ]
+        ).filter((m) => m.available);
+
+        const plainName = (m) => (m.id === "arcface" ? "標準臉部比對" : m.label);
+
+        if (models.length <= 1) {
+          const m = models[0] || {
+            id: "arcface",
+            label: "ArcFace",
+            description: "InsightFace buffalo_l（w600k_r50）",
+          };
+          state.selectedModel = m.id;
+          $("faceModelHelp").textContent = `工具會先找出影片畫面中的臉，再和參考照片比較像不像。技術名稱：${m.description || m.label}。`;
+          const row = document.createElement("div");
+          row.className = "model-badge-row";
+          row.innerHTML = `
+            <span class="model-badge-name">${plainName(m)}</span>
+
+          `;
+          els.modelControlWrap.appendChild(row);
+          return;
+        }
+
+        const seg = document.createElement("div");
+        seg.className = "segmented";
+        seg.setAttribute("role", "radiogroup");
+        seg.setAttribute("aria-label", "辨識模型");
+        for (const m of models) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "seg-btn" + (state.selectedModel === m.id ? " active" : "");
+          btn.title = plainName(m);
+          btn.innerHTML = `<span>${plainName(m)}</span>`;
+          btn.addEventListener("click", () => {
+            state.selectedModel = m.id;
+            renderModels();
+            updateSettingsSummary();
+          });
+          seg.appendChild(btn);
+        }
+        els.modelControlWrap.appendChild(seg);
+      }
+
+      function syncRefThumbBlur() {
+        const imgs = els.refThumbs.querySelectorAll("img");
+        imgs.forEach((img) => {
+          img.classList.toggle("is-blurred", !state.refThumbsRevealed);
+        });
+        if (els.toggleRefBlurBtn) {
+          els.toggleRefBlurBtn.textContent = state.refThumbsRevealed ? "模糊縮圖" : "顯示縮圖";
+          els.toggleRefBlurBtn.classList.toggle("hidden", imgs.length === 0);
+        }
+      }
+
+      function renderRefDetail(items) {
+        els.refDetailList.innerHTML = "";
+        els.refDetail.classList.toggle("hidden", items.length === 0);
+        const skipped = items.filter((it) => it.status !== "used").length;
+        els.refDetailSummary.textContent =
+          `每張照片的結果（共 ${items.length} 個檔案，${skipped} 個沒用上）`;
+        const cacheBust = Date.now();
+        items.forEach((it) => {
+          const row = document.createElement("li");
+          row.className = "ref-detail-row";
+
+          let thumb;
+          if (it.thumb_url) {
+            thumb = document.createElement("button");
+            thumb.type = "button";
+            thumb.title = "縮圖預設模糊，按一下切換顯示或模糊";
+            const img = document.createElement("img");
+            img.src = `${it.thumb_url}?v=${cacheBust}`;
+            img.alt = "參考照片小圖（預設模糊）";
+            img.loading = "lazy";
+            img.className = "is-blurred";
+            thumb.appendChild(img);
+            thumb.addEventListener("click", () => img.classList.toggle("is-blurred"));
+          } else {
+            thumb = document.createElement("div");
+            thumb.textContent = "無預覽";
+          }
+          thumb.classList.add("ref-detail-thumb");
+
+          const info = document.createElement("div");
+          info.className = "ref-detail-info";
+          const faces = ["error", "unsupported"].includes(it.status) ? "" : `・偵測到 ${it.n_faces} 張臉`;
+          [
+            ["ref-detail-name", it.filename],
+            [`ref-detail-status${it.status === "used" ? "" : " skipped"}`, `${it.status_label}${faces}`],
+            ["ref-detail-reason", it.reason],
+          ].forEach(([cls, text]) => {
+            const line = document.createElement("div");
+            line.className = cls;
+            line.textContent = text;
+            info.appendChild(line);
+          });
+
+          row.appendChild(thumb);
+          row.appendChild(info);
+          els.refDetailList.appendChild(row);
+        });
+      }
+
+      function renderTemplate(tmpl) {
+        state.template = tmpl;
+        if (!tmpl) {
+          els.refSourceBanner.dataset.mode = "default";
+          els.refSourceText.textContent = "參考照片（載入中…）";
+          els.refCountText.textContent = "正在讀取參考照片…";
+          els.refQualityPill.className = "quality-pill empty";
+          els.refQualityPill.textContent = "準備中";
+          syncRefThumbBlur();
+          return;
+        }
+
+        els.refThumbs.innerHTML = "";
+        const thumbs = tmpl.thumbs || [];
+        const maxTiles = 4;
+        if (thumbs.length === 0) {
+          for (let i = 0; i < 4; i++) {
+            const ph = document.createElement("div");
+            ph.className = "ref-thumb";
+            ph.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="#A6ACA9" aria-hidden="true"><circle cx="12" cy="9" r="4"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6z"/></svg>`;
+            els.refThumbs.appendChild(ph);
+          }
+        } else {
+          const showImgs = thumbs.length > maxTiles ? maxTiles - 1 : thumbs.length;
+          const cacheBust = Date.now();
+          thumbs.slice(0, showImgs).forEach((t, idx) => {
+            const box = document.createElement("div");
+            box.className = "ref-thumb";
+            const img = document.createElement("img");
+            img.src = `${t.url}?v=${cacheBust}`;
+            img.alt = `參考照片 ${idx + 1}（預設模糊）`;
+            if (!state.refThumbsRevealed) {
+              img.className = "is-blurred";
+            }
+            box.appendChild(img);
+            els.refThumbs.appendChild(box);
+          });
+          if (thumbs.length > maxTiles) {
+            const more = document.createElement("div");
+            more.className = "ref-thumb more num";
+            more.textContent = `+${thumbs.length - showImgs}`;
+            more.title = `共 ${tmpl.used_count} 張有效參考照片`;
+            els.refThumbs.appendChild(more);
+          }
+        }
+        syncRefThumbBlur();
+        renderRefDetail(tmpl.items || []);
+
+        els.refCountText.textContent =
+          tmpl.used_count > 0 ? `用上 ${tmpl.used_count} 張參考照片` : "還沒有可用的參考照片";
+        els.refQualityPill.className = `quality-pill ${tmpl.quality_level || "empty"}`;
+        els.refQualityPill.textContent = tmpl.quality_label || "準備中";
+
+        const warnings = tmpl.warnings || [];
+        if (warnings.length > 0) {
+          els.refWarnings.innerHTML = warnings.map((w) => `<div>・ ${w}</div>`).join("");
+          els.refWarnings.classList.remove("hidden");
+        } else {
+          els.refWarnings.innerHTML = "";
+          els.refWarnings.classList.add("hidden");
+        }
+
+        const useDefault = tmpl.use_default_dir === true;
+        const hasUploads = tmpl.uploaded_count > 0 || (tmpl.items || []).length > 0;
+        const canRestore = Boolean(state.defaultPhotosDir);
+        els.resetRefsBtn.textContent = canRestore ? "恢復預設" : "清除上傳";
+        els.resetRefsBtn.title = canRestore ? "清除本次上傳的照片，改回啟動時指定的資料夾" : "清除本次上傳的照片";
+        els.resetRefsBtn.classList.toggle("hidden", canRestore ? useDefault && !hasUploads : !hasUploads);
+
+        if (!useDefault) {
+          els.refSourceBanner.dataset.mode = "upload";
+          if (tmpl.uploaded_count > 0) {
+            els.refSourceText.textContent = `本次上傳的照片（${tmpl.uploaded_count} 張）`;
+            els.refSourceNote.textContent = "僅暫存於系統暫存區，換人或關閉即刪・縮圖預設模糊";
+          } else {
+            els.refSourceText.textContent = "尚未上傳參考照片";
+            els.refSourceNote.textContent = "請按「多加幾張照片」上傳，才能開始比對。";
+          }
+        } else if (tmpl.uploaded_count > 0) {
+          els.refSourceBanner.dataset.mode = "default";
+          els.refSourceText.textContent = `指定資料夾（${tmpl.default_count} 張）＋ 本次加入（${tmpl.uploaded_count} 張）`;
+          els.refSourceNote.textContent = "指定資料夾唯讀；補充照片僅暫存於系統暫存區，關閉即刪";
+        } else if (tmpl.default_dir_exists) {
+          els.refSourceBanner.dataset.mode = "default";
+          els.refSourceText.textContent = `指定資料夾（${tmpl.default_count} 張）`;
+          els.refSourceNote.textContent = "原照片不會改動。縮圖預設模糊。";
+        } else {
+          els.refSourceBanner.dataset.mode = "default";
+          els.refSourceText.textContent = "指定資料夾（0 張）";
+          els.refSourceNote.textContent = "找不到啟動時指定的資料夾，請按「改用這些照片」。";
+        }
+
+        const extraNotes = [];
+        if (tmpl.filtered_other_faces > 0) {
+          extraNotes.push(`合照已自動排除 ${tmpl.filtered_other_faces} 張他人臉孔`);
+        }
+        if (tmpl.skipped_no_face > 0) {
+          extraNotes.push(`${tmpl.skipped_no_face} 張找不到臉或讀不了`);
+        }
+        if (tmpl.skipped_mismatch > 0) {
+          extraNotes.push(`${tmpl.skipped_mismatch} 張與主要臉孔不符已略過`);
+        }
+        els.refFilterNote.textContent = extraNotes.join("・");
+      }
+
+      /* ---------------- SVG Timeline Renderer ---------------- */
+      function renderTimeline(result) {
+        const svg = els.timelineSvg;
+        const W = 784;
+        const H = 166;
+        const padL = 42;
+        const padR = 14;
+        const padT = 14;
+        const padB = 26;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const dur = result && result.duration_s > 0 ? result.duration_s : 60;
+        const curve = (result && result.curve) || [];
+        const bands = (result && result.bands) || { suspect: [], high: [] };
+
+        let peak = Math.max(state.highThr + 0.08, 0.40);
+        for (const pt of curve) {
+          if (pt.sim > peak) peak = pt.sim;
+        }
+        const yMax = Math.min(1.0, Math.ceil(peak * 10) / 10);
+        const yMin = 0.0;
+
+        const xOf = (t) => padL + (Math.max(0, Math.min(dur, t)) / dur) * plotW;
+        const yOf = (v) => padT + (1 - (Math.max(yMin, Math.min(yMax, v)) - yMin) / (yMax - yMin)) * plotH;
+
+        const parts = [];
+        // Plot background
+        parts.push(`<rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" rx="4" fill="#F7F7EF" />`);
+
+        // Shaded bands: suspect first, then high on top
+        for (const b of bands.suspect || []) {
+          const x1 = xOf(b.start_s);
+          const x2 = Math.max(x1 + 2, xOf(b.end_s));
+          parts.push(`<rect x="${x1.toFixed(2)}" y="${padT}" width="${(x2 - x1).toFixed(2)}" height="${plotH}" fill="#F6E9CD" />`);
+        }
+        for (const b of bands.high || []) {
+          const x1 = xOf(b.start_s);
+          const x2 = Math.max(x1 + 2, xOf(b.end_s));
+          parts.push(`<rect x="${x1.toFixed(2)}" y="${padT}" width="${(x2 - x1).toFixed(2)}" height="${plotH}" fill="#DDECE1" />`);
+        }
+
+        // Vertical time grid lines (6 intervals)
+        const nTicks = 6;
+        for (let i = 0; i <= nTicks; i++) {
+          const t = (dur * i) / nTicks;
+          const x = xOf(t);
+          parts.push(`<line x1="${x.toFixed(2)}" y1="${padT}" x2="${x.toFixed(2)}" y2="${padT + plotH}" stroke="#DEDCD2" stroke-width="1" />`);
+          const anchor = i === 0 ? "start" : i === nTicks ? "end" : "middle";
+          const label = i === nTicks ? `${dur < 20 ? dur.toFixed(1) : Math.round(dur)} 秒` : (dur < 20 ? t.toFixed(1) : String(Math.round(t)));
+          parts.push(
+            `<text x="${x.toFixed(2)}" y="${padT + plotH + 17}" font-size="11" font-weight="550" fill="#52685C" text-anchor="${anchor}" class="num">${label}</text>`
+          );
+        }
+
+        // Top axis line
+        parts.push(`<line x1="${padL}" y1="${padT}" x2="${padL + plotW}" y2="${padT}" stroke="#DEDCD2" stroke-width="1" />`);
+        parts.push(
+          `<text x="${padL - 8}" y="${padT + 4}" font-size="10.5" font-weight="550" fill="#52685C" text-anchor="end" class="num">${yMax.toFixed(2)}</text>`
+        );
+
+        // High threshold dashed line
+        const yHigh = yOf(state.highThr);
+        parts.push(`<line x1="${padL}" y1="${yHigh.toFixed(2)}" x2="${padL + plotW}" y2="${yHigh.toFixed(2)}" stroke="#215E4C" stroke-width="1" stroke-dasharray="4 4" />`);
+        parts.push(
+          `<text x="${padL - 8}" y="${(yHigh + 3.5).toFixed(2)}" font-size="10.5" font-weight="600" fill="#215E4C" text-anchor="end" class="num">${state.highThr.toFixed(2)}</text>`
+        );
+
+        // Suspect threshold dashed line
+        const ySusp = yOf(state.suspectThr);
+        const suspLabelY = Math.abs(ySusp - yHigh) < 12 ? ySusp + 11 : ySusp + 3.5;
+        parts.push(`<line x1="${padL}" y1="${ySusp.toFixed(2)}" x2="${padL + plotW}" y2="${ySusp.toFixed(2)}" stroke="#785218" stroke-width="1" stroke-dasharray="4 4" />`);
+        parts.push(
+          `<text x="${padL - 8}" y="${suspLabelY.toFixed(2)}" font-size="10.5" font-weight="600" fill="#785218" text-anchor="end" class="num">${state.suspectThr.toFixed(2)}</text>`
+        );
+
+        // Similarity curve
+        if (curve.length > 0) {
+          const d = curve
+            .map((pt, idx) => `${idx === 0 ? "M" : "L"}${xOf(pt.t).toFixed(2)} ${yOf(pt.sim).toFixed(2)}`)
+            .join(" ");
+          parts.push(`<path d="${d}" fill="none" stroke="#3D6154" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />`);
+        } else {
+          parts.push(
+            `<text x="${padL + plotW / 2}" y="${padT + plotH / 2 + 4}" font-size="12" font-weight="550" fill="#52685C" text-anchor="middle">上傳並完成比對後，這裡會顯示全片相似度曲線</text>`
+          );
+        }
+
+        // Playhead marker
+        if (result) {
+          const px = xOf(state.playheadSec);
+          parts.push(
+            `<g id="playheadGroup">
+              <line x1="${px.toFixed(2)}" y1="${padT}" x2="${px.toFixed(2)}" y2="${padT + plotH}" stroke="#236350" stroke-width="1.6" />
+              <path d="M${(px - 4.5).toFixed(2)} ${padT - 3}h9l-4.5 5.5z" fill="#236350" />
+            </g>`
+          );
+        }
+
+        svg.innerHTML = parts.join("");
+        svg.dataset.dur = String(dur);
+        svg.dataset.padL = String(padL);
+        svg.dataset.plotW = String(plotW);
+      }
+
+      function updatePlayheadVisual(sec) {
+        state.playheadSec = sec;
+        const result = state.job && state.job.result;
+        if (!result) return;
+        const dur = result.duration_s || 1;
+        const padL = 42;
+        const plotW = 784 - 42 - 14;
+        const padT = 14;
+        const plotH = 166 - 14 - 26;
+        const px = padL + (Math.max(0, Math.min(dur, sec)) / dur) * plotW;
+        const grp = $("playheadGroup");
+        if (grp) {
+          grp.innerHTML = `
+            <line x1="${px.toFixed(2)}" y1="${padT}" x2="${px.toFixed(2)}" y2="${padT + plotH}" stroke="#236350" stroke-width="1.6" />
+            <path d="M${(px - 4.5).toFixed(2)} ${padT - 3}h9l-4.5 5.5z" fill="#236350" />
+          `;
+        }
+      }
+
+      /* ---------------- Render Hit Segments ---------------- */
+      function updateClipActions() {
+        const count = state.checkedClips.size;
+        els.excludeSelected.disabled = state.savingExclusions || !count;
+        els.excludeSelected.textContent = count ? `排除勾選的片段（${count} 段）` : "排除勾選的片段";
+        els.reportBtn.disabled = state.savingExclusions;
+        document.querySelectorAll(".clip-decision").forEach((button) => {
+          button.disabled = state.savingExclusions;
+        });
+      }
+
+      function renderClips(result) {
+        els.clipsList.replaceChildren();
+        els.reviewClipsList.replaceChildren();
+        els.excludedClipsList.replaceChildren();
+        const hits = result?.segments || [];
+        const reviews = result?.review_segments || [];
+        const segments = [...hits, ...reviews];
+        const availableKeys = new Set(hits.filter((seg) => !seg.excluded).map((seg) => seg.exclusion_key));
+        state.checkedClips = new Set([...state.checkedClips].filter((key) => availableKeys.has(key)));
+        updateClipActions();
+        els.clipsActions.classList.toggle("hidden", !segments.length);
+        const excludedCount = segments.filter((seg) => seg.excluded).length;
+        const pendingCount = reviews.filter((seg) => !seg.excluded).length;
+        els.reviewClips.hidden = !pendingCount;
+        if (pendingCount && !els.reviewClips.dataset.hasPending) els.reviewClips.open = true;
+        if (!pendingCount) els.reviewClips.open = false;
+        els.reviewClips.dataset.hasPending = pendingCount ? "true" : "";
+        els.reviewClipsSummary.textContent = `待人工複核（${pendingCount} 段）`;
+        els.reviewRecordWarning.textContent = result?.decision_warning || "";
+        els.reviewRecordWarning.hidden = !result?.decision_warning;
+        els.excludedClips.hidden = !excludedCount;
+        if (!excludedCount) els.excludedClips.open = false;
+        els.excludedClipsSummary.textContent = `已排除的片段（${excludedCount} 段）`;
+        if (!result) {
+          els.clipsBlurHint.classList.add("hidden");
+          els.clipsList.innerHTML = `<div class="clips-empty">上傳並比對影片後，值得查看的片段會列在這裡。</div>`;
+          return;
+        }
+
+        if (segments.length === 0) {
+          els.clipsBlurHint.classList.add("hidden");
+          const kPct = Math.round(state.voteRatio * 100);
+          els.clipsList.innerHTML = `
+            <div class="clips-empty clean-zero">
+              <strong>沒有找到符合設定的片段</strong>
+              全片最高相似度 <span class="num">${(result.max_sim_overall || 0).toFixed(2)}</span>。依目前設定，至少要有 <span class="num">${kPct}%</span> 的畫面達到相似度 <span class="num">${state.suspectThr.toFixed(2)}</span>。
+            </div>
+          `;
+          return;
+        }
+
+        if (!availableKeys.size) {
+          const message = pendingCount ? "目前沒有命中的片段。可查看下方待人工複核的片段。"
+            : "這次找到的片段都已排除。可以展開下方清單復原。";
+          els.clipsList.innerHTML = `<div class="clips-empty">${message}</div>`;
+        }
+        segments.sort((a, b) => {
+          const byTime = a.start_s - b.start_s;
+          return els.clipSort.value === "similarity" ? a.max_sim - b.max_sim || byTime : byTime;
+        });
+        els.clipsBlurHint.classList.remove("hidden");
+        segments.forEach((seg) => {
+          const row = document.createElement("div");
+          row.className = "clip-row" + (state.selectedSegId === seg.id ? " active" : "");
+          row.dataset.segId = seg.id;
+
+          const range = `${seg.start_s.toFixed(1)}–${seg.end_s.toFixed(1)} 秒`;
+          const needsReview = seg.level === "review";
+          if (!seg.excluded && !needsReview) {
+            const label = document.createElement("label");
+            label.className = "clip-check";
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.checked = state.checkedClips.has(seg.exclusion_key);
+            checkbox.setAttribute("aria-label", `勾選片段 ${range}`);
+            checkbox.addEventListener("change", () => {
+              if (checkbox.checked) state.checkedClips.add(seg.exclusion_key);
+              else state.checkedClips.delete(seg.exclusion_key);
+              updateClipActions();
+            });
+            label.appendChild(checkbox);
+            row.appendChild(label);
+          }
+
+          // Thumbnail button (blurred by default; click toggles blur ONLY)
+          const thumbBtn = document.createElement("button");
+          thumbBtn.type = "button";
+          thumbBtn.className = "clip-thumb-btn";
+          thumbBtn.dataset.revealed = "false";
+          thumbBtn.title = "縮圖預設模糊，按一下切換顯示或模糊";
+          thumbBtn.setAttribute("aria-label", "切換縮圖模糊或顯示");
+
+          if (seg.thumb_url) {
+            const img = document.createElement("img");
+            img.src = seg.thumb_url;
+            img.alt = "片段縮圖（預設模糊）";
+            img.className = "is-blurred";
+            thumbBtn.appendChild(img);
+          }
+          const mask = document.createElement("span");
+          mask.className = "clip-thumb-mask";
+          mask.textContent = "顯示";
+          thumbBtn.appendChild(mask);
+
+          thumbBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            const img = thumbBtn.querySelector("img");
+            const currentlyRevealed = thumbBtn.dataset.revealed === "true";
+            const nextRevealed = !currentlyRevealed;
+            thumbBtn.dataset.revealed = nextRevealed ? "true" : "false";
+            if (img) {
+              img.classList.toggle("is-blurred", !nextRevealed);
+            }
+          });
+
+          const info = document.createElement("div");
+          info.className = "clip-info";
+          const hitRatioPct = Math.round((seg.hit_ratio || 0) * 100);
+          const highRatioPct = Math.round((seg.high_ratio || 0) * 100);
+          const highSuffix =
+            seg.level === "high"
+              ? `・≥${state.highThr.toFixed(2)} ${highRatioPct}%`
+              : "";
+          const playReview = needsReview && !seg.excluded;
+          const scoreLabel = needsReview || seg.level === "confirmed" ? "達到 0.22 分的畫面" : "夠像的畫面";
+          info.innerHTML = `
+            <button type="button" class="clip-jump clip-range num" aria-label="${playReview ? "播放" : "跳到"}片段 ${range}">${playReview ? "播放 " : ""}${range}</button>
+            <div class="clip-stats num">${scoreLabel} ${hitRatioPct}%（${seg.hit_frame_count}／${seg.frame_count} 張）${highSuffix}</div>
+            <div class="clip-stats num">最高 ${seg.max_sim.toFixed(2)} ・ 中位 ${seg.median_sim.toFixed(2)}</div>
+          `;
+
+          const right = document.createElement("div");
+          right.className = "clip-right";
+          const pillCls = seg.level === "high" ? "high" : "suspect";
+          right.innerHTML = `
+            <span class="level-pill ${pillCls}">${seg.level_label}</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#236350" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 12h15m-6-6 6 6-6 6" />
+            </svg>
+          `;
+
+          row.appendChild(thumbBtn);
+          row.appendChild(info);
+          row.appendChild(right);
+
+          const actions = seg.excluded ? [["復原", "restore"]]
+            : needsReview ? [["確認是我", "confirm"], ["排除", "exclude"]] : [];
+          if (actions.length) {
+            const buttons = document.createElement("div");
+            buttons.className = "clip-review-actions";
+            for (const [label, action] of actions) {
+              const button = document.createElement("button");
+              button.type = "button";
+              button.className = "btn clip-decision";
+              button.disabled = state.savingExclusions;
+              button.textContent = label;
+              button.setAttribute("aria-label", `${label}片段 ${range}`);
+              button.addEventListener("click", () => saveClipDecision([seg.exclusion_key], action));
+              buttons.appendChild(button);
+            }
+            info.appendChild(buttons);
+          }
+
+          row.addEventListener("click", (ev) => {
+            if (ev.target.closest(".clip-check, .clip-decision")) return;
+            selectSegment(seg);
+            if (playReview && ev.target.closest(".clip-jump") && !isPreviewPreparing()) {
+              els.videoPlayer.play().catch(() => showToast("暫時無法播放，請再按一次播放。"));
+            }
+          });
+
+          const list = seg.excluded ? els.excludedClipsList : needsReview ? els.reviewClipsList : els.clipsList;
+          list.appendChild(row);
+        });
+      }
+
+      /* ---------------- Video Face-Box Overlay Renderer ---------------- */
+      function stopFaceBoxLoop() {
+        if (state.faceBoxRafId !== null) {
+          cancelAnimationFrame(state.faceBoxRafId);
+          state.faceBoxRafId = null;
+        }
+      }
+
+      function startFaceBoxLoop() {
+        if (state.faceBoxRafId !== null) return;
+        const step = () => {
+          state.faceBoxRafId = null;
+          const v = els.videoPlayer;
+          if (!state.videoRevealed || !state.showFaceBoxes || !state.job || state.job.status !== "done") {
+            return;
+          }
+          renderFaceBoxes(v.currentTime);
+          if (!v.paused && !v.ended) {
+            state.faceBoxRafId = requestAnimationFrame(step);
+          }
+        };
+        state.faceBoxRafId = requestAnimationFrame(step);
+      }
+
+      function clearFaceBoxCanvas() {
+        const canvas = els.faceBoxCanvas;
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.setTransform(1, 0, 0, 1, 0, 0);
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      function getRenderedVideoRect() {
+        const stageRect = els.videoStage.getBoundingClientRect();
+        const videoRect = els.videoPlayer.getBoundingClientRect();
+        const vw = els.videoPlayer.videoWidth || 0;
+        const vh = els.videoPlayer.videoHeight || 0;
+        const cw = videoRect.width;
+        const ch = videoRect.height;
+        if (!vw || !vh || !cw || !ch || !stageRect.width || !stageRect.height) {
+          return {
+            hasVideo: false,
+            stageW: stageRect.width,
+            stageH: stageRect.height,
+            rx: 0,
+            ry: 0,
+            rw: 0,
+            rh: 0,
+          };
+        }
+        const videoAR = vw / vh;
+        const boxAR = cw / ch;
+        let renderW, renderH, offsetX, offsetY;
+        if (videoAR > boxAR) {
+          renderW = cw;
+          renderH = cw / videoAR;
+          offsetX = 0;
+          offsetY = (ch - renderH) / 2;
+        } else {
+          renderH = ch;
+          renderW = ch * videoAR;
+          offsetX = (cw - renderW) / 2;
+          offsetY = 0;
+        }
+        return {
+          hasVideo: true,
+          stageW: stageRect.width,
+          stageH: stageRect.height,
+          rx: (videoRect.left - stageRect.left) + offsetX,
+          ry: (videoRect.top - stageRect.top) + offsetY,
+          rw: renderW,
+          rh: renderH,
+        };
+      }
+
+      function findLeftFrameIndex(frames, sec) {
+        let lo = 0;
+        let hi = frames.length - 1;
+        let ans = -1;
+        while (lo <= hi) {
+          const mid = (lo + hi) >> 1;
+          if (frames[mid].t <= sec) {
+            ans = mid;
+            lo = mid + 1;
+          } else {
+            hi = mid - 1;
+          }
+        }
+        return ans;
+      }
+
+      function getInterpolatedFaces(sec) {
+        const res = state.job && state.job.result;
+        const frames = (res && res.frame_boxes) || [];
+        if (frames.length === 0) return [];
+
+        const sampledFps = Number(res.sampled_fps || state.fps || 5.0);
+        const maxInterpGap = Math.max(0.5, 2.2 / Math.max(sampledFps, 0.5));
+        const maxHoldGap = Math.max(0.45, 2.0 / Math.max(sampledFps, 0.5));
+
+        const leftIdx = findLeftFrameIndex(frames, sec);
+        const rightIdx = leftIdx + 1;
+        let nearIdx;
+        if (leftIdx < 0) {
+          nearIdx = 0;
+        } else if (rightIdx >= frames.length) {
+          nearIdx = frames.length - 1;
+        } else {
+          nearIdx = (sec - frames[leftIdx].t) <= (frames[rightIdx].t - sec) ? leftIdx : rightIdx;
+        }
+
+        const nearFrame = frames[nearIdx];
+        if (Math.abs(sec - nearFrame.t) > maxHoldGap) return [];
+
+        let canInterp = false;
+        let alpha = 0;
+        let leftMap = null;
+        let rightMap = null;
+        if (leftIdx >= 0 && rightIdx < frames.length) {
+          const lf = frames[leftIdx];
+          const rf = frames[rightIdx];
+          const dt = rf.t - lf.t;
+          if (dt > 1e-4 && dt <= maxInterpGap) {
+            canInterp = true;
+            alpha = Math.max(0, Math.min(1, (sec - lf.t) / dt));
+            leftMap = new Map();
+            for (const f of lf.faces || []) leftMap.set(f.track_id, f);
+            rightMap = new Map();
+            for (const f of rf.faces || []) rightMap.set(f.track_id, f);
+          }
+        }
+
+        const out = [];
+        const usedTrackIds = new Set();
+        for (const nf of nearFrame.faces || []) {
+          let box = nf.box;
+          if (canInterp && leftMap && rightMap) {
+            const lf = leftMap.get(nf.track_id);
+            const rf = rightMap.get(nf.track_id);
+            if (lf && rf) {
+              box = [
+                lf.box[0] + (rf.box[0] - lf.box[0]) * alpha,
+                lf.box[1] + (rf.box[1] - lf.box[1]) * alpha,
+                lf.box[2] + (rf.box[2] - lf.box[2]) * alpha,
+                lf.box[3] + (rf.box[3] - lf.box[3]) * alpha,
+              ];
+            }
+          }
+          usedTrackIds.add(nf.track_id);
+          out.push({
+            box,
+            track_id: nf.track_id,
+            sim: nf.sim,
+            is_hit_track: Boolean(nf.is_hit_track),
+            track_level: nf.track_level || null,
+          });
+        }
+
+        // 單幀短暫漏檢平滑補間（僅限前後緊鄰取樣幀皆有同一軌跡時，避免閃爍）
+        if (nearIdx > 0 && nearIdx + 1 < frames.length) {
+          const prevF = frames[nearIdx - 1];
+          const nextF = frames[nearIdx + 1];
+          const bridgeDt = nextF.t - prevF.t;
+          if (bridgeDt > 1e-4 && bridgeDt <= maxInterpGap) {
+            const nextMap = new Map();
+            for (const xf of nextF.faces || []) nextMap.set(xf.track_id, xf);
+            const bAlpha = Math.max(0, Math.min(1, (sec - prevF.t) / bridgeDt));
+            for (const pf of prevF.faces || []) {
+              if (usedTrackIds.has(pf.track_id)) continue;
+              const xf = nextMap.get(pf.track_id);
+              if (!xf) continue;
+              const refFace = bAlpha < 0.5 ? pf : xf;
+              out.push({
+                box: [
+                  pf.box[0] + (xf.box[0] - pf.box[0]) * bAlpha,
+                  pf.box[1] + (xf.box[1] - pf.box[1]) * bAlpha,
+                  pf.box[2] + (xf.box[2] - pf.box[2]) * bAlpha,
+                  pf.box[3] + (xf.box[3] - pf.box[3]) * bAlpha,
+                ],
+                track_id: pf.track_id,
+                sim: refFace.sim,
+                is_hit_track: Boolean(refFace.is_hit_track),
+                track_level: refFace.track_level || null,
+              });
+            }
+          }
+        }
+        return out;
+      }
+
+      function traceRoundedRect(ctx, x, y, w, h, r) {
+        const radius = Math.max(0, Math.min(r, w / 2, h / 2));
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + w - radius, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+        ctx.lineTo(x + w, y + h - radius);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+        ctx.lineTo(x + radius, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+      }
+
+      function renderFaceBoxes(overrideSec = null) {
+        const canvas = els.faceBoxCanvas;
+        if (!canvas) return;
+
+        const hasDoneJob = Boolean(state.job && state.job.status === "done" && state.job.result);
+        const shouldShow = Boolean(
+          hasDoneJob &&
+          state.videoRevealed &&
+          state.showFaceBoxes &&
+          !els.videoPlayer.classList.contains("hidden")
+        );
+
+        canvas.classList.toggle("hidden", !shouldShow);
+        if (!shouldShow) {
+          clearFaceBoxCanvas();
+          return;
+        }
+
+        // 跳轉中保留上一格的框，等畫面換好（seeked）再畫，避免框動畫面沒動
+        if (els.videoPlayer.seeking) return;
+
+        const rect = getRenderedVideoRect();
+        const dpr = Math.max(1, window.devicePixelRatio || 1);
+        const targetW = Math.max(1, Math.round(rect.stageW * dpr));
+        const targetH = Math.max(1, Math.round(rect.stageH * dpr));
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, rect.stageW, rect.stageH);
+
+        if (!rect.hasVideo) return;
+
+        const v = els.videoPlayer;
+        const sec =
+          typeof overrideSec === "number" && Number.isFinite(overrideSec)
+            ? overrideSec
+            : Number.isFinite(v.currentTime) && v.readyState >= 1
+              ? v.currentTime
+              : state.playheadSec;
+
+        const faces = getInterpolatedFaces(sec);
+        if (faces.length === 0) return;
+
+        const drawItems = faces.map((f) => {
+          const isMatched = Boolean(f.is_hit_track && f.sim >= state.suspectThr);
+          const isHigh = f.sim >= state.highThr;
+          const levelText = isHigh ? "高度疑似" : "疑似本人";
+          const label = isMatched ? `${Number(f.sim).toFixed(2)} ${levelText}` : "非本人";
+          return { ...f, isMatched, isHigh, label };
+        });
+
+        // 先畫灰框，再畫綠框，避免命中臉框被其他臉框蓋住
+        drawItems.sort((a, b) => Number(a.isMatched) - Number(b.isMatched));
+
+        const fontSize = Math.max(11, Math.min(15, Math.round(rect.rh * 0.036)));
+        const padX = Math.max(6, Math.round(fontSize * 0.55));
+        const padY = Math.max(3, Math.round(fontSize * 0.25));
+        const pillH = fontSize + padY * 2;
+        const boxLineW = Math.max(2, Math.min(3.5, rect.rh * 0.007));
+
+        ctx.textBaseline = "middle";
+        ctx.textAlign = "left";
+
+        for (const item of drawItems) {
+          const x1 = rect.rx + item.box[0] * rect.rw;
+          const y1 = rect.ry + item.box[1] * rect.rh;
+          const x2 = rect.rx + item.box[2] * rect.rw;
+          const y2 = rect.ry + item.box[3] * rect.rh;
+          const bw = Math.max(6, x2 - x1);
+          const bh = Math.max(6, y2 - y1);
+
+          // 外圍深色描邊增加明暗背景對比
+          ctx.save();
+          traceRoundedRect(ctx, x1, y1, bw, bh, 6);
+          ctx.lineWidth = boxLineW + 2;
+          ctx.strokeStyle = "rgba(15, 23, 20, 0.52)";
+          ctx.stroke();
+
+          ctx.lineWidth = item.isMatched ? boxLineW + 0.5 : boxLineW;
+          ctx.strokeStyle = item.isMatched ? "#22C55E" : "#B8C1BC";
+          ctx.stroke();
+          ctx.restore();
+
+          // 標籤膠囊
+          ctx.font = `${item.isMatched ? 700 : 600} ${fontSize}px -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", sans-serif`;
+          const textW = ctx.measureText(item.label).width;
+          const pillW = Math.ceil(textW + padX * 2);
+
+          let pillX = x1;
+          const minX = rect.rx + 2;
+          const maxX = rect.rx + rect.rw - pillW - 2;
+          if (maxX >= minX) {
+            pillX = Math.max(minX, Math.min(maxX, pillX));
+          } else {
+            pillX = minX;
+          }
+
+          let pillY = y1 - pillH - 4;
+          if (pillY < rect.ry + 2) {
+            pillY = y2 + 4;
+          }
+          if (pillY + pillH > rect.ry + rect.rh - 2) {
+            pillY = Math.max(rect.ry + 2, y1 + 4);
+          }
+
+          ctx.save();
+          traceRoundedRect(ctx, pillX, pillY, pillW, pillH, 5);
+          ctx.fillStyle = item.isMatched
+            ? "rgba(22, 132, 74, 0.92)"
+            : "rgba(56, 65, 61, 0.84)";
+          ctx.fill();
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = item.isMatched
+            ? "rgba(187, 247, 208, 0.55)"
+            : "rgba(229, 233, 231, 0.32)";
+          ctx.stroke();
+
+          ctx.fillStyle = item.isMatched ? "#FFFFFF" : "#F1F4F2";
+          ctx.fillText(item.label, pillX + padX, pillY + pillH / 2 + 0.5);
+          ctx.restore();
+        }
+      }
+
+      function isPreviewPreparing() {
+        return Boolean(state.job && state.job.status === "done" && state.job.preview && state.job.preview.status === "preparing");
+      }
+
+      function showPreviewProgress() {
+        const pct = Math.max(0, Math.min(99, Number(state.job.preview.progress) || 0));
+        els.emptyOverlay.classList.add("hidden");
+        els.veilOverlay.classList.add("hidden");
+        els.hideVideoPill.classList.add("hidden");
+        els.analyzingOverlay.classList.remove("hidden");
+        els.analyzingTitle.textContent = `比對完成，正在準備播放畫面 ${pct}%`;
+        $("analyzingDesc").textContent = "工具沒有壞。這部影片直接播放會卡，所以正在本機做一份方便拖曳的版本。完成後就能播放。";
+        setControlsEnabled(false);
+      }
+
+      function applyVideoSource(job) {
+        const targetUrl = `${job.video_url}?j=${job.job_id}`;
+        if (!els.videoPlayer.src.endsWith(targetUrl)) {
+          els.videoPlayer.src = targetUrl;
+          els.videoPlayer.load();
+        }
+        setControlsEnabled(true);
+      }
+
+      function finishPreview(job) {
+        els.analyzingOverlay.classList.add("hidden");
+        applyVideoSource(job);
+        revealVideo(false);
+        if (job.preview && job.preview.status === "failed") {
+          showToast("播放用的版本沒做成，改播原始影片。拖曳時間軸可能比較慢。");
+        }
+      }
+
+      function revealVideo(shouldReveal) {
+        if (isPreviewPreparing()) {
+          if (shouldReveal) showToast("播放畫面還在準備，請稍等一下。");
+          state.videoRevealed = false;
+          showPreviewProgress();
+          renderFaceBoxes();
+          return;
+        }
+        state.videoRevealed = shouldReveal;
+        const hasVideo = Boolean(state.job && state.job.status === "done" && state.job.video_url);
+        if (!hasVideo) {
+          els.veilOverlay.classList.add("hidden");
+          els.hideVideoPill.classList.add("hidden");
+          stopFaceBoxLoop();
+          renderFaceBoxes();
+          return;
+        }
+        els.veilOverlay.classList.toggle("hidden", shouldReveal);
+        els.hideVideoPill.classList.toggle("hidden", !shouldReveal);
+        if (!shouldReveal) {
+          if (!els.videoPlayer.paused) {
+            els.videoPlayer.pause();
+          }
+          stopFaceBoxLoop();
+          renderFaceBoxes();
+        } else {
+          renderFaceBoxes();
+          if (!els.videoPlayer.paused && !els.videoPlayer.ended && state.showFaceBoxes) {
+            startFaceBoxLoop();
+          }
+        }
+      }
+
+      function seekVideoTo(sec) {
+        const v = els.videoPlayer;
+        if (!state.job || state.job.status !== "done" || isPreviewPreparing()) return;
+        const clamped = Math.max(0, Math.min(state.job.result.duration_s || v.duration || 0, sec));
+        if (Number.isFinite(v.duration) && v.duration > 0) {
+          v.currentTime = Math.min(clamped, Math.max(0, v.duration - 0.05));
+        } else {
+          v.addEventListener(
+            "loadedmetadata",
+            () => {
+              v.currentTime = Math.min(clamped, Math.max(0, v.duration - 0.05));
+              renderFaceBoxes(clamped);
+            },
+            { once: true }
+          );
+        }
+        els.curTimeLabel.textContent = fmtMMSS(clamped, true);
+        els.seekBar.value = String(clamped);
+        updatePlayheadVisual(clamped);
+        renderFaceBoxes(clamped);
+      }
+
+      function selectSegment(seg) {
+        state.selectedSegId = seg.id;
+        document.querySelectorAll(".clip-row").forEach((el) => {
+          el.classList.toggle("active", el.dataset.segId === seg.id);
+        });
+        revealVideo(true);
+        seekVideoTo(seg.start_s);
+      }
+
+      /* ---------------- Render Full Job State ---------------- */
+      function renderJob(job, { resetVeil = false } = {}) {
+        if (job?.job_id !== state.job?.job_id) {
+          state.checkedClips.clear();
+          els.excludedClips.open = false;
+        }
+        state.job = job;
+        els.reportRow.classList.toggle("hidden", !(job && job.status === "done"));
+        if (!job || job.status !== "done") els.reportModal.hidden = true;
+        if (!job) {
+          els.videoFilename.textContent = "尚未選擇影片";
+          els.pickVideoLabel.textContent = "選擇影片";
+          els.clearVideoBtn.classList.add("hidden");
+          els.videoPlayer.pause();
+          els.videoPlayer.removeAttribute("src");
+          els.videoPlayer.load();
+          els.videoPlayer.classList.add("hidden");
+          stopFaceBoxLoop();
+          renderFaceBoxes();
+          els.emptyOverlay.classList.remove("hidden");
+          els.analyzingOverlay.classList.add("hidden");
+          els.veilOverlay.classList.add("hidden");
+          els.hideVideoPill.classList.add("hidden");
+          setControlsEnabled(false);
+          els.curTimeLabel.textContent = "00:00.0";
+          els.durTimeLabel.textContent = "00:00";
+          els.seekBar.value = "0";
+
+          els.heroHeadline.textContent = "準備好開始比對";
+          els.heroSub.textContent = "選一部影片。工具會先列出可能相似的片段，你可以再決定要不要看。";
+          els.timelineFoot.textContent = "選取右側的片段，播放器就會移到該段開頭。";
+          setStatusCard({
+            dot: state.initReady ? "ok" : "busy",
+            text: state.initReady ? "準備就緒" : "載入模型中…",
+            pct: state.initReady ? 100 : 0,
+            device: state.deviceLabel,
+            elapsed: "",
+          });
+          renderTimeline(null);
+          renderClips(null);
+          updateSettingsSummary();
+          return;
+        }
+
+        els.videoFilename.textContent = job.filename || "待確認影片.mp4";
+        els.pickVideoLabel.textContent = "更換影片";
+        els.clearVideoBtn.classList.remove("hidden");
+
+        if (job.status === "running") {
+          renderClips(null);
+          stopFaceBoxLoop();
+          renderFaceBoxes();
+          els.emptyOverlay.classList.add("hidden");
+          els.veilOverlay.classList.add("hidden");
+          els.hideVideoPill.classList.add("hidden");
+          els.analyzingOverlay.classList.remove("hidden");
+          els.analyzingTitle.textContent = job.stage || "正在這台裝置比對人臉…";
+          els.heroHeadline.textContent = "正在比對影片…";
+          els.heroSub.textContent = "完成後會顯示找到幾段。你可以再決定要不要看。";
+          setStatusCard({
+            dot: "busy",
+            text: job.stage || "分析中…",
+            pct: job.progress || 5,
+            device: job.device_label || state.deviceLabel,
+            elapsed: "",
+          });
+          setControlsEnabled(false);
+          return;
+        }
+
+        if (job.status === "error") {
+          renderClips(null);
+          els.analyzingOverlay.classList.add("hidden");
+          els.emptyOverlay.classList.remove("hidden");
+          els.heroHeadline.textContent = "影片比對未完成";
+          els.heroSub.textContent = job.error || "分析過程發生錯誤，請確認影片格式後重試。";
+          setStatusCard({
+            dot: "error",
+            text: "分析失敗",
+            pct: 0,
+            device: job.device_label || state.deviceLabel,
+          });
+          showToast(job.error || "影片分析失敗");
+          return;
+        }
+
+        // Done
+        const res = job.result;
+        const segments = res.segments || [];
+        const reviews = res.review_segments || [];
+        const kept = segments.filter((seg) => !seg.excluded);
+        const nSeg = kept.length;
+        const nReview = reviews.filter((seg) => !seg.excluded).length;
+
+        els.emptyOverlay.classList.add("hidden");
+        els.analyzingOverlay.classList.add("hidden");
+        els.videoPlayer.classList.remove("hidden");
+
+        const preparing = isPreviewPreparing();
+        if (!preparing) applyVideoSource(job);
+        els.seekBar.max = String(res.duration_s || 0);
+        els.durTimeLabel.textContent = fmtMMSS(res.duration_s || 0, false);
+
+        if (nSeg || nReview) {
+          const summary = nReview ? `命中 ${nSeg} 段，待人工複核 ${nReview} 段` : `找到 ${nSeg} 段值得查看的片段`;
+          els.heroHeadline.textContent = summary;
+          els.heroSub.textContent = "你可以依照自己的步調，逐段查看影片。";
+          els.veilTitle.textContent = summary;
+          els.veilDesc.textContent = "畫面目前預設隱藏，避免突然出現造成不適。準備好時再點開，或直接點選右側片段跳至開頭。";
+          els.revealVideoBtn.textContent = "點開查看影片";
+          els.timelineFoot.textContent = "選取右側的片段，播放器就會移到該段開頭；也可直接點擊時間軸跳轉。";
+        } else if (segments.length || reviews.length) {
+          els.heroHeadline.textContent = "這次找到的片段都已排除";
+          els.heroSub.textContent = "如要把片段放回清單，請展開「已排除的片段」並按「復原」。";
+          els.veilTitle.textContent = "這次找到的片段都已排除";
+          els.veilDesc.textContent = "如要再確認，可以開啟影片或復原片段。";
+          els.revealVideoBtn.textContent = "仍要查看影片";
+          els.timelineFoot.textContent = "可以點時間軸看影片。";
+        } else {
+          const isCustomTemplate = Boolean(state.template && state.template.use_default_dir === false);
+          const noHitTitle = isCustomTemplate ? "沒有找到符合參考照片的片段" : "沒有找到疑似本人的片段";
+          els.heroHeadline.textContent = noHitTitle;
+          els.heroSub.textContent = "依目前設定，這部影片沒有找到符合條件的片段。";
+          els.veilTitle.textContent = noHitTitle;
+          els.veilDesc.textContent = "影片畫面目前保持隱藏；如仍需自行確認，可點下方按鈕開啟畫面。";
+          els.revealVideoBtn.textContent = "仍要查看影片";
+          els.timelineFoot.textContent = "可以在進階設定調整相似度，也可以點時間軸看影片。";
+        }
+
+        setStatusCard({
+          dot: "ok",
+          text: "比對完成",
+          pct: 100,
+          device: job.device_label || state.deviceLabel,
+          elapsed: res.elapsed_s ? `${res.elapsed_s.toFixed(1)} 秒` : "",
+        });
+
+        if (resetVeil) {
+          state.selectedSegId = null;
+          state.playheadSec = nSeg > 0 ? kept[0].start_s : 0;
+          els.seekBar.value = "0";
+          els.curTimeLabel.textContent = "00:00.0";
+          revealVideo(false);
+        }
+
+        renderTimeline(res);
+        renderClips(res);
+        updateSettingsSummary();
+        renderFaceBoxes();
+        if (preparing) showPreviewProgress();
+      }
+
+      function setControlsEnabled(enabled) {
+        els.playBtn.disabled = !enabled;
+        els.seekBar.disabled = !enabled;
+        els.muteBtn.disabled = !enabled;
+        els.fullscreenBtn.disabled = !enabled;
+      }
+
+      /* ---------------- API Calls ---------------- */
+      async function pollInitStatus() {
+        try {
+          const resp = await fetch("/api/status");
+          if (!resp.ok) throw new Error("無法連線至本機服務");
+          const data = await resp.json();
+
+          state.models = data.models || [];
+          const notices = data.notices || [];
+          const noticeBox = document.getElementById("appNotices");
+          noticeBox.textContent = notices.join(" ");
+          noticeBox.hidden = notices.length === 0;
+          if (data.defaults && typeof data.defaults.min_track_len === "number") {
+            state.minTrackLen = data.defaults.min_track_len;
+          }
+          renderModels();
+          if (data.device && data.device.device_label) {
+            state.deviceLabel = data.device.device_label;
+            els.deviceText.textContent = `裝置  ${state.deviceLabel}`;
+          }
+          state.defaultPhotosDir = data.default_photos_dir || null;
+          if (data.template) {
+            renderTemplate(data.template);
+          }
+
+          if (data.init_status === "loading") {
+            state.initReady = false;
+            setStatusCard({
+              dot: "busy",
+              text: data.init_message || "載入模型中…",
+              pct: 35,
+              device: state.deviceLabel,
+            });
+            setTimeout(pollInitStatus, 600);
+          } else if (data.init_status === "error") {
+            state.initReady = false;
+            setStatusCard({
+              dot: "error",
+              text: "工具啟動失敗",
+              pct: 0,
+              device: state.deviceLabel,
+            });
+            els.heroSub.textContent = data.init_error || "無法載入人臉比對功能。請重開工具。";
+          } else {
+            state.initReady = true;
+            if (!state.job && data.current_job_id) {
+              const jobResp = await fetch(`/api/jobs/${data.current_job_id}`, { cache: "no-store" });
+              if (jobResp.ok) {
+                const job = await jobResp.json();
+                if (!state.job) {
+                  els.suspectSlider.value = state.suspectThr = job.suspect_thr;
+                  els.highSlider.value = state.highThr = job.high_thr;
+                  els.voteRatioSlider.value = state.voteRatio = job.vote_ratio;
+                  els.fpsSelect.value = state.fps = job.fps;
+                  state.selectedModel = job.model_id;
+                  renderModels();
+                  renderJob(job, { resetVeil: true });
+                  if (job.status === "running" || job.preview?.status === "preparing") startJobPolling(job.job_id);
+                }
+              }
+            }
+            if (!state.job) {
+              setStatusCard({
+                dot: "ok",
+                text: "準備就緒",
+                pct: 100,
+                device: state.deviceLabel,
+              });
+            }
+          }
+          updateSettingsSummary();
+        } catch (err) {
+          setTimeout(pollInitStatus, 1000);
+        }
+      }
+
+      async function uploadVideoFile(file) {
+        if (!file) return;
+        if (!state.initReady) {
+          showToast("人臉比對功能還在準備。請稍後再選影片。");
+          return;
+        }
+        if (!state.template || !state.template.ready) {
+          showToast(
+            state.template && state.template.total_count > 0
+              ? "請先加入至少一張看得清楚臉的參考照片。"
+              : "還沒有參考照片。請先在「參考照片」按「多加幾張照片」上傳，再開始比對。"
+          );
+          return;
+        }
+
+        const fd = new FormData();
+        fd.append("video", file);
+        fd.append("model_id", state.selectedModel);
+        fd.append("fps", String(state.fps));
+        fd.append("short_side", "720");
+        fd.append("suspect_thr", String(state.suspectThr));
+        fd.append("high_thr", String(state.highThr));
+        fd.append("vote_ratio", String(state.voteRatio));
+
+        els.emptyOverlay.classList.add("hidden");
+        els.veilOverlay.classList.add("hidden");
+        els.analyzingOverlay.classList.remove("hidden");
+        els.analyzingTitle.textContent = "正在把影片存到這台裝置的暫存區…";
+        setStatusCard({ dot: "busy", text: "上傳至本機暫存…", pct: 4, device: state.deviceLabel });
+
+        try {
+          const resp = await fetch("/api/analyze", { method: "POST", body: fd });
+          const data = await resp.json();
+          if (!resp.ok) {
+            throw new Error(data.detail || "無法啟動分析");
+          }
+          renderJob(data, { resetVeil: true });
+          startJobPolling(data.job_id);
+        } catch (err) {
+          showToast(err.message || "上傳影片失敗");
+          renderJob(null);
+        }
+      }
+
+      function startJobPolling(jobId) {
+        clearInterval(state.pollTimer);
+        let waitingPreview = false;
+        state.pollTimer = setInterval(async () => {
+          try {
+            const resp = await fetch(`/api/jobs/${jobId}`);
+            if (!resp.ok) {
+              clearInterval(state.pollTimer);
+              return;
+            }
+            const job = await resp.json();
+            const preparing = Boolean(job.preview && job.preview.status === "preparing");
+            if (waitingPreview) {
+              if (!state.job || state.job.job_id !== jobId) return;
+              state.job.preview = job.preview;
+              if (preparing) {
+                showPreviewProgress();
+              } else {
+                clearInterval(state.pollTimer);
+                finishPreview(state.job);
+              }
+            } else if (job.status === "done" && preparing) {
+              waitingPreview = true;
+              renderJob(job, { resetVeil: true });
+            } else if (job.status === "done" || job.status === "error") {
+              clearInterval(state.pollTimer);
+              renderJob(job, { resetVeil: true });
+              if (job.preview && job.preview.status === "failed") finishPreview(job);
+            } else {
+              renderJob(job);
+            }
+          } catch (_) {
+            // retry next tick
+          }
+        }, 250);
+      }
+
+      async function applyThresholdsLive() {
+        if (!state.job || state.job.status !== "done") return;
+        const jobId = state.job.job_id;
+        const settings = {
+          suspect_thr: state.suspectThr,
+          high_thr: state.highThr,
+          vote_ratio: state.voteRatio,
+        };
+        state.jobEdits = state.jobEdits.then(async () => {
+          if (state.job?.job_id !== jobId) return;
+          try {
+            const resp = await fetch(`/api/jobs/${jobId}/rethreshold`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(settings),
+            });
+            if (!resp.ok) return;
+            const job = await resp.json();
+            if (state.job?.job_id === jobId) renderJob(job);
+          } catch (_) {}
+        });
+      }
+
+      function saveClipDecision(keys, action) {
+        if (state.job?.status !== "done" || !keys.length || state.savingExclusions) return;
+        const jobId = state.job.job_id;
+        state.savingExclusions = true;
+        updateClipActions();
+        state.jobEdits = state.jobEdits.then(async () => {
+          try {
+            if (state.job?.job_id !== jobId) return;
+            const resp = await fetch(`/api/jobs/${jobId}/segment-exclusions`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                segment_keys: keys,
+                ...(action === "confirm" ? { confirmed: true } : { excluded: action === "exclude" }),
+              }),
+            });
+            const data = await resp.json();
+            if (state.job?.job_id !== jobId) return;
+            if (!resp.ok) {
+              if (resp.status === 409) {
+                const latest = await fetch(`/api/jobs/${jobId}`, { cache: "no-store" });
+                if (latest.ok) {
+                  const job = await latest.json();
+                  if (state.job?.job_id === jobId) renderJob(job);
+                }
+              }
+              throw new Error(typeof data.detail === "string" ? data.detail : "更新片段時發生問題，請再試一次。");
+            }
+            renderJob(data);
+            if (action === "exclude") {
+              els.excludedClipsSummary.focus();
+              showToast(`已排除 ${keys.length} 段片段`);
+            } else {
+              const list = action === "restore" && !els.reviewClips.hidden ? els.reviewClipsList : els.clipsList;
+              list.querySelector("button")?.focus();
+              showToast(action === "confirm" ? "已確認是你，片段已計入命中" : "已復原片段");
+            }
+          } catch (err) {
+            showToast(err.message || "更新片段時發生問題，請再試一次。");
+          } finally {
+            state.savingExclusions = false;
+            updateClipActions();
+          }
+        });
+      }
+
+      function openReportModal() {
+        if (!state.job || state.job.status !== "done") return;
+        els.reportNoFramesCheck.checked = false;
+        els.reportFilenameCheck.checked = false;
+        els.reportModal.hidden = false;
+        els.reportCancelBtn.focus();
+      }
+
+      function closeReportModal() {
+        els.reportModal.hidden = true;
+      }
+
+      async function downloadReport() {
+        if (!state.job || state.job.status !== "done" || state.savingExclusions) return;
+        els.reportConfirmBtn.disabled = true;
+        els.reportConfirmBtn.textContent = "正在整理…";
+        try {
+          const resp = await fetch(`/api/jobs/${state.job.job_id}/export`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              include_frames: !els.reportNoFramesCheck.checked,
+              include_filename: els.reportFilenameCheck.checked,
+            }),
+          });
+          if (!resp.ok) {
+            const data = await resp.json().catch(() => ({}));
+            throw new Error(typeof data.detail === "string" ? data.detail : "下載失敗");
+          }
+          const name = (resp.headers.get("Content-Disposition") || "").match(/filename="([^"]+)"/);
+          const url = URL.createObjectURL(await resp.blob());
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = name ? name[1] : "face_match_report.zip";
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+          closeReportModal();
+          showToast("詳細結果已下載到本機");
+        } catch (err) {
+          showToast(err.message || "下載失敗");
+        } finally {
+          els.reportConfirmBtn.disabled = false;
+          els.reportConfirmBtn.textContent = "我了解，下載到本機";
+        }
+      }
+
+      async function reanalyzeCurrentVideo() {
+        if (!state.job) return;
+        try {
+          const resp = await fetch(`/api/jobs/${state.job.job_id}/reanalyze`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              model_id: state.selectedModel,
+              fps: state.fps,
+              short_side: 720,
+              suspect_thr: state.suspectThr,
+              high_thr: state.highThr,
+              vote_ratio: state.voteRatio,
+            }),
+          });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error(data.detail || "重新比對失敗");
+          renderJob(data, { resetVeil: true });
+          startJobPolling(data.job_id);
+        } catch (err) {
+          showToast(err.message || "重新比對失敗");
+        }
+      }
+
+      function setRefButtonsDisabled(disabled) {
+        els.appendRefsBtn.disabled = disabled;
+        els.replaceRefsBtn.disabled = disabled;
+        els.resetRefsBtn.disabled = disabled;
+      }
+
+      function syncReplaceConfirmBtn() {
+        const hasFiles = state.pendingReplaceFiles.length > 0;
+        const consented = Boolean(els.replaceConsentCheck.checked);
+        els.replaceConfirmBtn.disabled = !(hasFiles && consented);
+      }
+
+      function openReplaceModal() {
+        state.pendingReplaceFiles = [];
+        els.replacePhotoInput.value = "";
+        els.replaceConsentCheck.checked = false;
+        els.replaceFileStatus.textContent = "尚未選擇照片（支援 JPG、PNG、WebP、HEIC）";
+        els.replaceFileStatus.classList.remove("has-files");
+        syncReplaceConfirmBtn();
+        els.replaceModal.hidden = false;
+        els.replacePickFilesBtn.focus();
+      }
+
+      function closeReplaceModal() {
+        els.replaceModal.hidden = true;
+        state.pendingReplaceFiles = [];
+        els.replacePhotoInput.value = "";
+        els.replaceConsentCheck.checked = false;
+        syncReplaceConfirmBtn();
+      }
+
+      async function uploadReferencePhotos(fileList, { replaceDefault = false } = {}) {
+        if (!fileList || fileList.length === 0) return;
+        const fd = new FormData();
+        for (const f of fileList) {
+          fd.append("files", f);
+        }
+        fd.append("replace_default", replaceDefault ? "true" : "false");
+
+        setRefButtonsDisabled(true);
+        els.refCountText.textContent = replaceDefault ? "正在改用新參考照片…" : "正在更新參考照片…";
+        try {
+          const resp = await fetch("/api/template/upload", { method: "POST", body: fd });
+          const data = await resp.json();
+          if (!resp.ok) {
+            if (data.template) state.template = data.template;
+            throw new Error(data.detail || "更新參考照片失敗");
+          }
+
+          clearInterval(state.pollTimer);
+          const hadPreviousJob = Boolean(state.job) || Boolean(data.cleared_previous_job);
+          state.selectedSegId = null;
+          state.videoRevealed = false;
+          if (replaceDefault) {
+            state.refThumbsRevealed = false;
+          }
+          renderTemplate(data.template);
+          renderJob(null);
+
+          if (replaceDefault) {
+            showToast(
+              hadPreviousJob
+                ? `已改用本次上傳的 ${data.added} 張照片，並清除上一次比對結果`
+                : `已改用本次上傳的 ${data.added} 張照片`
+            );
+          } else {
+            showToast(
+              hadPreviousJob
+                ? `已加入 ${data.added} 張照片（已清除上一次比對結果）`
+                : `已加入 ${data.added} 張參考照片`
+            );
+          }
+        } catch (err) {
+          if (state.template) renderTemplate(state.template);
+          showToast(err.message || "更新參考照片失敗");
+        } finally {
+          setRefButtonsDisabled(false);
+          els.appendPhotoInput.value = "";
+          els.replacePhotoInput.value = "";
+        }
+      }
+
+      async function resetReferencePhotos() {
+        setRefButtonsDisabled(true);
+        els.refCountText.textContent = state.defaultPhotosDir ? "正在恢復預設參考照片…" : "正在清除上傳的照片…";
+        try {
+          const resp = await fetch("/api/template/reset", { method: "POST" });
+          const data = await resp.json();
+          if (!resp.ok) throw new Error(data.detail || "重設參考照片失敗");
+
+          clearInterval(state.pollTimer);
+          const hadPreviousJob = Boolean(state.job) || Boolean(data.cleared_previous_job);
+          state.selectedSegId = null;
+          state.videoRevealed = false;
+          state.refThumbsRevealed = false;
+          renderTemplate(data.template);
+          renderJob(null);
+          const resetDone = state.defaultPhotosDir ? "已改回指定資料夾的參考照片" : "已清除上傳的參考照片";
+          showToast(hadPreviousJob ? `${resetDone}，並清除上一次比對結果` : resetDone);
+        } catch (err) {
+          if (state.template) renderTemplate(state.template);
+          showToast(err.message || "重設參考照片失敗");
+        } finally {
+          setRefButtonsDisabled(false);
+        }
+      }
+
+      async function clearTemporaryVideo() {
+        clearInterval(state.pollTimer);
+        try {
+          await fetch("/api/video/clear", { method: "POST" });
+        } catch (_) {}
+        renderJob(null);
+        showToast("已清除本機暫存影片與縮圖");
+      }
+
+      /* ---------------- Event Bindings ---------------- */
+      els.pickVideoBtn.addEventListener("click", () => els.videoInput.click());
+      els.dropPickBtn.addEventListener("click", () => els.videoInput.click());
+      els.videoInput.addEventListener("change", (ev) => {
+        const f = ev.target.files && ev.target.files[0];
+        if (f) uploadVideoFile(f);
+        els.videoInput.value = "";
+      });
+
+      // Drag-and-drop video
+      ["dragenter", "dragover"].forEach((evt) => {
+        els.videoStage.addEventListener(evt, (ev) => {
+          ev.preventDefault();
+          els.videoStage.classList.add("drag-over");
+        });
+      });
+      ["dragleave", "drop"].forEach((evt) => {
+        els.videoStage.addEventListener(evt, (ev) => {
+          ev.preventDefault();
+          els.videoStage.classList.remove("drag-over");
+        });
+      });
+      els.videoStage.addEventListener("drop", (ev) => {
+        const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+        if (f) uploadVideoFile(f);
+      });
+
+      els.clearVideoBtn.addEventListener("click", clearTemporaryVideo);
+      els.reportBtn.addEventListener("click", openReportModal);
+      els.clipSort.addEventListener("change", () => renderClips(state.job?.result));
+      els.excludeSelected.addEventListener("click", () => saveClipDecision([...state.checkedClips], "exclude"));
+      els.reportCloseBtn.addEventListener("click", closeReportModal);
+      els.reportCancelBtn.addEventListener("click", closeReportModal);
+      els.reportConfirmBtn.addEventListener("click", downloadReport);
+      els.revealVideoBtn.addEventListener("click", () => revealVideo(true));
+      els.hideVideoPill.addEventListener("click", () => revealVideo(false));
+
+      els.toggleRefBlurBtn.addEventListener("click", () => {
+        state.refThumbsRevealed = !state.refThumbsRevealed;
+        syncRefThumbBlur();
+      });
+      els.appendRefsBtn.addEventListener("click", () => els.appendPhotoInput.click());
+      els.appendPhotoInput.addEventListener("change", (ev) => {
+        uploadReferencePhotos(ev.target.files, { replaceDefault: false });
+      });
+      els.replaceRefsBtn.addEventListener("click", openReplaceModal);
+      els.replacePickFilesBtn.addEventListener("click", () => els.replacePhotoInput.click());
+      els.replacePhotoInput.addEventListener("change", (ev) => {
+        const files = Array.from(ev.target.files || []);
+        state.pendingReplaceFiles = files;
+        if (files.length > 0) {
+          els.replaceFileStatus.textContent = `已選擇 ${files.length} 張照片`;
+          els.replaceFileStatus.classList.add("has-files");
+        } else {
+          els.replaceFileStatus.textContent = "尚未選擇照片（支援 JPG、PNG、WebP、HEIC）";
+          els.replaceFileStatus.classList.remove("has-files");
+        }
+        syncReplaceConfirmBtn();
+      });
+      els.replaceConsentCheck.addEventListener("change", syncReplaceConfirmBtn);
+      els.replaceCancelBtn.addEventListener("click", closeReplaceModal);
+      els.replaceModalCloseBtn.addEventListener("click", closeReplaceModal);
+      els.replaceModal.addEventListener("click", (ev) => {
+        if (ev.target === els.replaceModal) closeReplaceModal();
+      });
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape" && !els.replaceModal.hidden) {
+          closeReplaceModal();
+        }
+      });
+      els.replaceConfirmBtn.addEventListener("click", () => {
+        if (!els.replaceConsentCheck.checked || state.pendingReplaceFiles.length === 0) return;
+        const files = state.pendingReplaceFiles.slice();
+        closeReplaceModal();
+        uploadReferencePhotos(files, { replaceDefault: true });
+      });
+      els.resetRefsBtn.addEventListener("click", resetReferencePhotos);
+
+      // Video controls
+      function syncPlayIcon() {
+        const paused = els.videoPlayer.paused;
+        els.playIcon.innerHTML = paused
+          ? `<path d="m8 5 11 7-11 7z" />`
+          : `<rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" />`;
+      }
+
+      els.playBtn.addEventListener("click", () => {
+        if (!state.videoRevealed) revealVideo(true);
+        if (els.videoPlayer.paused) {
+          els.videoPlayer.play().catch(() => {});
+        } else {
+          els.videoPlayer.pause();
+        }
+      });
+
+      els.videoPlayer.addEventListener("play", () => {
+        syncPlayIcon();
+        startFaceBoxLoop();
+      });
+      els.videoPlayer.addEventListener("pause", () => {
+        syncPlayIcon();
+        stopFaceBoxLoop();
+        renderFaceBoxes();
+      });
+      els.videoPlayer.addEventListener("ended", () => {
+        syncPlayIcon();
+        stopFaceBoxLoop();
+        renderFaceBoxes();
+      });
+      els.videoPlayer.addEventListener("loadedmetadata", () => {
+        if (Number.isFinite(els.videoPlayer.duration) && els.videoPlayer.duration > 0) {
+          els.seekBar.max = String(els.videoPlayer.duration);
+          els.durTimeLabel.textContent = fmtMMSS(els.videoPlayer.duration, false);
+        }
+        renderFaceBoxes();
+      });
+      els.videoPlayer.addEventListener("loadeddata", () => renderFaceBoxes());
+      els.videoPlayer.addEventListener("canplay", () => renderFaceBoxes());
+      els.videoPlayer.addEventListener("seeked", () => renderFaceBoxes(els.videoPlayer.currentTime));
+      els.videoPlayer.addEventListener("resize", () => renderFaceBoxes());
+      els.videoPlayer.addEventListener("timeupdate", () => {
+        const t = els.videoPlayer.currentTime || 0;
+        els.curTimeLabel.textContent = fmtMMSS(t, true);
+        els.seekBar.value = String(t);
+        updatePlayheadVisual(t);
+        if (state.faceBoxRafId === null) {
+          renderFaceBoxes(t);
+        }
+      });
+
+      if (typeof ResizeObserver === "function" && els.videoStage) {
+        const ro = new ResizeObserver(() => renderFaceBoxes());
+        ro.observe(els.videoStage);
+      }
+      window.addEventListener("resize", () => renderFaceBoxes());
+      const onFullscreenChange = () => {
+        renderFaceBoxes();
+        requestAnimationFrame(() => renderFaceBoxes());
+      };
+      document.addEventListener("fullscreenchange", onFullscreenChange);
+      document.addEventListener("webkitfullscreenchange", onFullscreenChange);
+
+      els.seekBar.addEventListener("input", () => {
+        const t = Number(els.seekBar.value) || 0;
+        seekVideoTo(t);
+      });
+
+      els.muteBtn.addEventListener("click", () => {
+        els.videoPlayer.muted = !els.videoPlayer.muted;
+        els.muteBtn.style.opacity = els.videoPlayer.muted ? "0.45" : "1";
+      });
+
+      els.fullscreenBtn.addEventListener("click", () => {
+        if (!state.videoRevealed) revealVideo(true);
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if (fsEl) {
+          if (document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          } else if (document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+          return;
+        }
+        const target = els.videoShell || els.videoStage;
+        if (target && target.requestFullscreen) {
+          target.requestFullscreen().catch(() => {});
+        } else if (target && target.webkitRequestFullscreen) {
+          target.webkitRequestFullscreen();
+        } else if (els.videoPlayer.webkitEnterFullscreen) {
+          els.videoPlayer.webkitEnterFullscreen();
+        }
+      });
+
+      if (els.showFaceBoxesToggle) {
+        state.showFaceBoxes = Boolean(els.showFaceBoxesToggle.checked);
+        els.showFaceBoxesToggle.addEventListener("change", () => {
+          state.showFaceBoxes = Boolean(els.showFaceBoxesToggle.checked);
+          if (!state.showFaceBoxes) {
+            stopFaceBoxLoop();
+          } else if (state.videoRevealed && !els.videoPlayer.paused && !els.videoPlayer.ended) {
+            startFaceBoxLoop();
+          }
+          renderFaceBoxes();
+        });
+      }
+
+      // Timeline click-to-seek
+      els.timelineSvg.addEventListener("click", (ev) => {
+        if (!state.job || state.job.status !== "done") return;
+        const rect = els.timelineSvg.getBoundingClientRect();
+        const svgX = ((ev.clientX - rect.left) / rect.width) * 784;
+        const padL = Number(els.timelineSvg.dataset.padL || 42);
+        const plotW = Number(els.timelineSvg.dataset.plotW || 728);
+        const dur = Number(els.timelineSvg.dataset.dur || 1);
+        const ratio = Math.max(0, Math.min(1, (svgX - padL) / plotW));
+        revealVideo(true);
+        seekVideoTo(ratio * dur);
+      });
+
+      // Threshold sliders
+      els.suspectSlider.addEventListener("input", () => {
+        state.suspectThr = Number(els.suspectSlider.value);
+        if (state.highThr < state.suspectThr) {
+          state.highThr = state.suspectThr;
+          els.highSlider.value = state.highThr.toFixed(2);
+        }
+        updateSettingsSummary();
+        renderFaceBoxes();
+        clearTimeout(state.rethrTimer);
+        state.rethrTimer = setTimeout(applyThresholdsLive, 120);
+      });
+
+      els.highSlider.addEventListener("input", () => {
+        state.highThr = Number(els.highSlider.value);
+        if (state.suspectThr > state.highThr) {
+          state.suspectThr = state.highThr;
+          els.suspectSlider.value = state.suspectThr.toFixed(2);
+        }
+        updateSettingsSummary();
+        renderFaceBoxes();
+        clearTimeout(state.rethrTimer);
+        state.rethrTimer = setTimeout(applyThresholdsLive, 120);
+      });
+
+      els.voteRatioSlider.addEventListener("input", () => {
+        state.voteRatio = Number(els.voteRatioSlider.value);
+        updateSettingsSummary();
+        clearTimeout(state.rethrTimer);
+        state.rethrTimer = setTimeout(applyThresholdsLive, 120);
+      });
+
+      els.fpsSelect.addEventListener("change", () => {
+        state.fps = Number(els.fpsSelect.value) || 5.0;
+        updateSettingsSummary();
+      });
+
+      els.reanalyzeBtn.addEventListener("click", reanalyzeCurrentVideo);
+
+      // Initial render & status polling
+      renderModels();
+      renderTimeline(null);
+      updateSettingsSummary();
+      pollInitStatus();
+    })();
+  </script>
+</body>
+</html>

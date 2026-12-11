@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>人臉比對介面示意圖</title>
+<style>
+  :root{font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:#24352e;background:#f7f6f1;}
+  *{box-sizing:border-box;}
+  body{margin:0;}
+  header{padding:clamp(30px,6vw,88px) clamp(22px,5vw,76px) 32px;}
+  h1{margin:0 0 14px;font-size:clamp(28px,4vw,52px);letter-spacing:-.035em;line-height:1.2;}
+  header p{margin:0;max-width:680px;font-size:15px;line-height:1.65;color:#486055;}
+  .gallery{display:grid;grid-template-columns:repeat(4,minmax(205px,1fr)) minmax(124px,.52fr);gap:14px;overflow-x:auto;padding:6px clamp(22px,5vw,76px) 32px;}
+  .option{min-width:0;padding:10px 10px 14px;border:1px solid #deded4;border-radius:14px;background:#fffefa;}
+  .recommended{border-color:#719883;}
+  .preview{display:flex;align-items:center;justify-content:center;height:clamp(167px,13vw,253px);border-radius:7px;background:#edece6;}
+  .preview:hover,.preview:focus-visible{outline:2px solid #236350;outline-offset:3px;}
+  .preview img{width:100%;height:100%;object-fit:contain;border-radius:7px;}
+  .phone img{width:auto;max-width:100%;}
+  h2{margin:14px 4px 6px;font-size:15px;line-height:1.45;}
+  .option p{margin:0 4px;font-size:12px;line-height:1.65;color:#486055;}
+  @media(max-width:700px){header{padding-bottom:21px;}}
+</style>
+<header>
+  <h1>人臉比對介面示意圖</h1>
+  <p>選取預覽即可開啟原尺寸。點選圖中的片段，可以切換播放器與時間軸的示意位置。</p>
+</header>
+<main class="gallery" aria-label="五張介面示意圖">
+
+  <article class="option">
+    <a class="preview" href="A_forensic.svg" aria-label="開啟A　專業鑑識工具原尺寸示意圖">
+      <img src="A_forensic.svg" alt="A　專業鑑識工具介面示意圖" width="1440" height="900">
+    </a>
+    <h2>A　專業鑑識工具</h2>
+    <p>深色工作台並置播放器、設定和清單。<br>等寬數字易讀，資訊較密。</p>
+  </article>
+
+  <article class="option">
+    <a class="preview" href="B_clean.svg" aria-label="開啟B　簡潔明亮原尺寸示意圖">
+      <img src="B_clean.svg" alt="B　簡潔明亮介面示意圖" width="1440" height="900">
+    </a>
+    <h2>B　簡潔明亮</h2>
+    <p>三步驟引導加入照片、上傳影片與查看結果。<br>時間軸的畫面較窄。</p>
+  </article>
+
+  <article class="option">
+    <a class="preview" href="C_dashboard.svg" aria-label="開啟C　儀表板原尺寸示意圖">
+      <img src="C_dashboard.svg" alt="C　儀表板介面示意圖" width="1440" height="900">
+    </a>
+    <h2>C　儀表板</h2>
+    <p>四張指標卡呈現全片結果。<br>側欄便於定位，也占空間。</p>
+  </article>
+
+  <article class="option recommended">
+    <a class="preview" href="D_supportive.svg" aria-label="開啟D　溫和支持（推薦）原尺寸示意圖">
+      <img src="D_supportive.svg" alt="D　溫和支持（推薦）介面示意圖" width="1440" height="900">
+    </a>
+    <h2>D　溫和支持（推薦）</h2>
+    <p>先看段數，再按自己的步調查看。<br>進階設定的畫面較小。</p>
+  </article>
+
+  <article class="option">
+    <a class="preview phone" href="mobile.svg" aria-label="開啟D　手機版原尺寸示意圖">
+      <img src="mobile.svg" alt="D　手機版介面示意圖" width="390" height="844">
+    </a>
+    <h2>D　手機版</h2>
+    <p>單欄方便瀏覽。<br>刻度較少。</p>
+  </article>
+</main>
+</html>
