@@ -56,15 +56,6 @@ if ! { [ -x "$PY" ] && "$PY" "$APP/launch.py" --check >/dev/null 2>&1; }; then
   "$UV" pip install --python "$PY" --only-binary :all: -r "$APP/requirements.txt"
   "$PY" "$APP/launch.py" --check
 
-  # 影片指紋元件要現場編譯：只有編譯工具齊全的電腦才嘗試
-  if [ "${FACE_CHECK_ISOLATED:-}" != "1" ] && xcode-select -p >/dev/null 2>&1 \
-     && command -v cmake >/dev/null 2>&1 && command -v pkg-config >/dev/null 2>&1 \
-     && pkg-config --exists libavformat libavcodec libswscale; then
-    "$UV" pip install --python "$PY" -r "$APP/requirements-optional.txt" \
-      || echo "影片指紋元件裝不起來，略過（其他功能不受影響）。"
-  else
-    echo "略過影片指紋元件（這台電腦缺少編譯工具）；其他功能不受影響。"
-  fi
 fi
 
 trap - ERR

@@ -77,7 +77,6 @@ try {
             Write-Host "  https://aka.ms/vs/17/release/vc_redist.x64.exe"
             throw "套件載入失敗"
         }
-        Write-Host "影片指紋元件（vpdq）在 Windows 沒有安裝檔，已略過；其他功能照常。"
     }
     $ErrorActionPreference = "Continue"
     & $Py $Launch

@@ -66,7 +66,7 @@ StopNCII.org 的官方流程會在裝置上從選取的原始檔產生指紋。�
 
 ## 安裝與啟動
 
-Mac 首次編譯官方 vPDQ 套件需要 Xcode Command Line Tools、FFmpeg 與 pkgconf。已有 Homebrew 時可執行 `brew install ffmpeg pkgconf`。執行時需讓 `ffprobe` 位於 `PATH`。
+影片指紋用 PyAV 解影格、`pdqhash` 計算（`video_hash.py`），兩者都有預編好的安裝檔，不需要編譯器、Homebrew 或另裝 FFmpeg。取樣方式比照 Meta vPDQ，以前存下的影片指紋可以繼續比對。自我測試與預覽檔仍會用到 `ffmpeg` 指令，根目錄的安裝檔會自動準備。
 
 ### 方式一：Mac 雙擊啟動（最簡單）
 
@@ -88,8 +88,6 @@ uv pip install --python .venv/bin/python -r requirements.txt
 # 啟動服務並開啟瀏覽器
 .venv/bin/python server.py --open-browser
 ```
-
-若 Homebrew 更新 FFmpeg 後造成 `import vpdq` 找不到動態函式庫，可用 `uv pip install --python .venv/bin/python --reinstall --no-cache vpdq==0.2.5` 重新編譯。
 
 常用啟動參數：
 

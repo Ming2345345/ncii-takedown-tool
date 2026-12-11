@@ -61,6 +61,11 @@ def missing_modules() -> list[str]:
             importlib.import_module(name)
         except Exception as exc:  # DLL 缺少時會是 ImportError 以外的 OSError
             missing.append(f"{name}（{type(exc).__name__}: {exc}）")
+    # av 和 cv2 各自內附 FFmpeg，不在同一個行程載入（見 video_hash.py）
+    av = subprocess.run([sys.executable, "-c", "import av"], capture_output=True)
+    if av.returncode != 0:
+        lines = av.stderr.decode("utf-8", "replace").strip().splitlines()
+        missing.append(f"av（{lines[-1] if lines else av.returncode}）")
     return missing
 
 

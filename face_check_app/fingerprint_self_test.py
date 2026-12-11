@@ -95,6 +95,8 @@ def describe_failure(exc: BaseException, media_type: str = "image") -> str:
         return text
     if isinstance(exc, subprocess.CalledProcessError):
         cmd = exc.cmd if isinstance(exc.cmd, str) else str((exc.cmd or [""])[0])
+        if isinstance(exc.cmd, list) and any(str(a).endswith("video_hash.py") for a in exc.cmd):
+            return "FFmpeg 讀不了這支影片，檔案可能不完整或格式不支援"
         if "sips" in cmd:
             return "這張 HEIC 照片轉檔失敗，檔案可能不完整或已損壞"
         if "ff" in Path(cmd).name:

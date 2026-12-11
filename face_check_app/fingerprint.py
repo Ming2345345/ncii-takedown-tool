@@ -6,8 +6,8 @@
   底層直接編譯 Meta ThreatExchange 官方 C++ PDQ 原始碼（BSD-3-Clause License，
   https://github.com/facebook/ThreatExchange/tree/main/pdq）。
   Meta 官方 `python-threatexchange` 套件亦採用同一 `pdqhash` 套件。
-- vPDQ（Video PDQ）：使用 Meta 發布的 `vpdq` Python 綁定呼叫官方 C++ 抽幀、
-  計算 PDQ 與品質。PyPI 0.2.5 套件內附 BSD-2-Clause，ThreatExchange 儲存庫為 BSD-3-Clause。
+- vPDQ（Video PDQ）：取樣方式與輸出格式比照 Meta `vpdq` 0.2.5，以 PyAV（BSD-3-Clause，
+  wheel 內附 FFmpeg）解影格、`pdqhash` 計算 PDQ 與品質（見 video_hash.py）。
   本工具的影片比對以雙方至少各兩個合格影格達距離門檻作為可能命中的條件。
 - pHash（64-bit DCT 感知雜湊）：
   保留作為耐受度評估對照組。
@@ -38,7 +38,6 @@ import time
 import uuid
 from collections.abc import Iterator
 from datetime import datetime, timezone
-from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
@@ -180,12 +179,13 @@ def _looks_like_heif(path: Path) -> bool:
     return any(brand in _HEIF_BRANDS for brand in brands)
 
 
-VPDQ_AVAILABLE = importlib.util.find_spec("vpdq") is not None
-VPDQ_MISSING_MESSAGE = "這台電腦沒有安裝影片指紋元件（vpdq），所以不能做影片指紋；照片指紋和人臉比對可以照常使用。"
+_VIDEO_HASH_SCRIPT = Path(__file__).resolve().parent / "video_hash.py"
+VPDQ_AVAILABLE = importlib.util.find_spec("av") is not None
+VPDQ_MISSING_MESSAGE = "這台電腦缺少影片指紋元件（av），所以不能做影片指紋；請重新執行安裝檔。照片指紋和人臉比對可以照常使用。"
 
 
 class VpdqUnavailableError(ValueError):
-    """缺少選用的 vpdq 套件。"""
+    """缺少影片指紋需要的 PyAV 套件。"""
 
 
 def convert_heif_to_jpeg(path: Path, out: Path) -> None:
@@ -583,28 +583,6 @@ def _estimate_video_border_box(
     return (t, h - b, l, w - r)
 
 
-def _probe_local_video(path: Path) -> tuple[float, float | None]:
-    """確認檔案是實際影片容器，排除可能引用遠端媒體的播放清單。"""
-    result = subprocess.run(
-        ["ffprobe", "-v", "error", *LOCAL_VIDEO_INPUT_OPTIONS, "-select_streams", "v:0",
-         "-show_entries", "stream=avg_frame_rate,r_frame_rate,duration:format=duration",
-         "-of", "json", str(path)],
-        capture_output=True, check=True,
-    )
-    metadata = json.loads(result.stdout)
-    streams = metadata.get("streams", [])
-    if not streams:
-        raise ValueError("找不到影片影格。")
-    stream = streams[0]
-    rate = stream.get("avg_frame_rate")
-    if rate in (None, "0/0", "0/1"):
-        rate = stream.get("r_frame_rate")
-    fps = float(Fraction(rate)) if rate and rate != "0/0" else 0.0
-    raw_duration = stream.get("duration") or metadata.get("format", {}).get("duration")
-    duration = float(raw_duration) if raw_duration and raw_duration != "N/A" else None
-    return fps, duration
-
-
 def _decode_sampled_frames(
     path: Path, frames: list[dict[str, Any]],
 ) -> Iterator[tuple[dict[str, Any], np.ndarray]]:
@@ -695,22 +673,9 @@ def _add_frame_comparisons(
     return stable_box is not None
 
 
-def _native_video_frames(path: Path, seconds_per_hash: float) -> list[dict[str, Any]]:
-    # 分開載入 OpenCV 與 vPDQ 各自連結的 FFmpeg，避免兩份原生函式庫互相干擾。
-    hash_code = """
-import json
-import sys
-import vpdq
-
-features = vpdq.computeHash(sys.argv[1], seconds_per_hash=float(sys.argv[2]), thread_count=2)
-frames = [
-    {"frame_number": f.frame_number, "timestamp_s": round(f.timestamp, 3),
-     "quality": f.quality, "pdq_hex": f.hex}
-    for f in features
-]
-print(json.dumps(frames))
-"""
-    command = [sys.executable, "-c", hash_code, str(path), str(seconds_per_hash)]
+def _native_video_frames(path: Path, seconds_per_hash: float) -> dict[str, Any]:
+    # PyAV 和 OpenCV 各自內附 FFmpeg，分開行程載入，避免兩份原生函式庫互相干擾。
+    command = [sys.executable, str(_VIDEO_HASH_SCRIPT), str(path), str(seconds_per_hash)]
     if sys.platform == "darwin":
         command = ["/usr/bin/sandbox-exec", "-p", "(version 1) (allow default) (deny network*)", *command]
     output = subprocess.run(command, capture_output=True, check=True)
@@ -727,12 +692,12 @@ def extract_video_vpdq(
     quality_threshold: int = META_DEFAULT_QUALITY_THRESHOLD,
     include_crop_hashes: bool = False,
 ) -> dict[str, Any]:
-    """以 Meta 官方 C++ vPDQ 抽取影格指紋、品質與時間點（支援並列自動去邊框）。"""
+    """依 vPDQ 的取樣方式抽取影格指紋、品質與時間點（支援並列自動去邊框）。"""
     if not VPDQ_AVAILABLE:
         raise VpdqUnavailableError(VPDQ_MISSING_MESSAGE)
     video_path = video_path.resolve()
-    src_fps, duration_s = _probe_local_video(video_path)
-    features = _native_video_frames(video_path, seconds_per_hash)
+    hashed = _native_video_frames(video_path, seconds_per_hash)
+    src_fps, duration_s, features = hashed["fps"], hashed["duration"], hashed["frames"]
     if not features:
         raise ValueError("影片內沒有可用影格。")
 
@@ -2890,7 +2855,7 @@ def export_fingerprints_json(
     has_local_features = has_image_local or has_video_local
     privacy_notice = "指紋資料包含 PDQ／vPDQ 雜湊、品質及取樣時間。"
     image_algorithm = "Meta ThreatExchange PDQ + 自動去邊框並列 + 多尺度中心裁切（95%–70%）與 2×2／3×3 重疊網格"
-    video_algorithm = "Meta vPDQ（官方 C++ 取樣影格、固定邊框處理與中心區域 PDQ）"
+    video_algorithm = "vPDQ 取樣方式（PyAV 解影格、Meta 官方 C++ PDQ、固定邊框處理與中心區域 PDQ）"
     if has_local_features:
         privacy_notice += "含本機局部特徵（ORB 描述值與座標），可反推出大致畫面，請勿傳給他人。"
     if has_image_local:
