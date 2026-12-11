@@ -37,6 +37,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from changelog import load_changelog
 from preview_video import PreviewTask
 from complaint_pack import (
     build_complaint_pack_data,
@@ -104,6 +105,7 @@ from fingerprint_self_test import (
     describe_failure,
 )
 from recognizers import (
+    host_name,
     BaseFaceRecognizer,
     create_recognizer,
     list_recognizers,
@@ -420,7 +422,7 @@ class AppState:
         rec = self.recognizers.get(self.active_model_id)
         if rec is None or not rec._loaded:
             return {
-                "device_label": "Mac ／ 偵測中…",
+                "device_label": f"{host_name()} ／ 偵測中…",
                 "device_short": "偵測中",
                 "active_providers": [],
             }
@@ -598,6 +600,10 @@ def create_app(
     @app.get("/assets/tracker.js", include_in_schema=False)
     def tracker_script():
         return FileResponse(APP_DIR / "static" / "tracker.js", media_type="text/javascript")
+
+    @app.get("/api/changelog")
+    def get_changelog():
+        return JSONResponse(load_changelog(), headers={"Cache-Control": "no-store"})
 
     @app.get("/api/status")
     def get_status():

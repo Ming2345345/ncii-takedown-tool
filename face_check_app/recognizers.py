@@ -84,6 +84,12 @@ class DetectedFace:
     emb: np.ndarray        # L2-normalized embedding (or fused feature vector)
 
 
+def host_name() -> str:
+    """畫面上顯示的電腦系統名稱。"""
+    system = platform.system()
+    return "Mac" if system == "Darwin" else system
+
+
 class BaseFaceRecognizer(ABC):
     """人臉偵測＋特徵抽取辨識器抽象介面。"""
 
@@ -94,7 +100,7 @@ class BaseFaceRecognizer(ABC):
         self.prefer_coreml = prefer_coreml
         self.active_providers: list[str] = []
         self.device_short: str = "CPU"
-        self.device_label: str = "Mac ／ CPU"
+        self.device_label: str = f"{host_name()} ／ CPU"
         self._loaded = False
         self._lock = threading.Lock()
 
@@ -186,7 +192,7 @@ class ArcFaceBuffaloLRecognizer(BaseFaceRecognizer):
             rec_p = app.models["recognition"].session.get_providers()
             self.active_providers = sorted(set(det_p + rec_p))
 
-            host_prefix = "Mac" if platform.system() == "Darwin" else platform.system()
+            host_prefix = host_name()
             if "CoreMLExecutionProvider" in det_p and "CoreMLExecutionProvider" in rec_p:
                 self.device_short = "CoreML"
                 self.device_label = f"{host_prefix} ／ CoreML"

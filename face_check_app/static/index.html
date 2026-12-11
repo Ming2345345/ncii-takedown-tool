@@ -71,6 +71,8 @@
       gap: 16px;
     }
 
+    .topbar-inner > .brand { margin-right: auto; }
+
     .brand {
       display: flex;
       align-items: center;
@@ -1593,6 +1595,11 @@
     }
     [hidden] { display: none !important; }
 
+    .version-btn { font-size: 12.5px; white-space: nowrap; }
+    .version-dialog { max-height: 80vh; overflow-y: auto; }
+    .version-dialog h3 { margin: 16px 0 6px; font-size: 14px; }
+    .version-dialog ul { margin: 0; padding-left: 20px; font-size: 13px; color: var(--text-body); }
+
     .tool-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
     .tool-nav .btn { padding: 8px 14px; }
     .tool-nav [aria-pressed="true"] { background: var(--accent-soft); border-color: var(--border-hero); color: var(--accent); }
@@ -2121,6 +2128,7 @@
         </svg>
         <span>資料只在本機處理</span>
       </div>
+      <button type="button" class="btn btn-ghost version-btn num" id="versionBtn" aria-haspopup="dialog" aria-controls="versionModal" hidden></button>
     </div>
   </header>
 
@@ -3033,7 +3041,57 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="versionModal" hidden>
+    <div class="modal-dialog version-dialog" role="dialog" aria-modal="true" aria-labelledby="versionModalTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="versionModalTitle">版本紀錄</h2>
+        <button type="button" class="btn btn-ghost modal-close" id="versionCloseBtn" aria-label="關閉視窗">✕</button>
+      </div>
+      <div id="versionList"></div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (async () => {
+      const button = document.getElementById("versionBtn");
+      const modal = document.getElementById("versionModal");
+      const closeButton = document.getElementById("versionCloseBtn");
+      const response = await fetch("/api/changelog", { cache: "no-store" });
+      if (!response.ok) return;
+      const data = await response.json();
+      if (!data.version) return;
+
+      for (const release of data.releases) {
+        const title = document.createElement("h3");
+        title.textContent = `版本 ${release.version}（${release.date}）`;
+        const list = document.createElement("ul");
+        for (const text of release.items) {
+          list.appendChild(document.createElement("li")).textContent = text;
+        }
+        document.getElementById("versionList").append(title, list);
+      }
+      button.textContent = `版本 ${data.version}`;
+      button.hidden = false;
+
+      const close = () => {
+        modal.hidden = true;
+        button.focus();
+      };
+      button.addEventListener("click", () => {
+        modal.hidden = false;
+        closeButton.focus();
+      });
+      closeButton.addEventListener("click", close);
+      modal.addEventListener("click", (event) => {
+        if (event.target === modal) close();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !modal.hidden) close();
+      });
+    })();
+  </script>
 
   <script>
 
