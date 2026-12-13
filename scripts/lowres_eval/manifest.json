@@ -1,0 +1,280 @@
+{
+  "source_zip": "/Users/ming/Downloads/dfdc_train_part_00.zip",
+  "template_video": "uprwuohbwx.mp4",
+  "out_root": "/Users/ming/Desktop/性影像追蹤_測試/lowres_preprocess_20261213",
+  "n_videos": 24,
+  "n_real": 16,
+  "n_fake": 8,
+  "subsets": {
+    "std_480p": "480p H.264 CRF 28（原構圖）",
+    "std_360p": "360p H.264 CRF 35（原構圖）",
+    "smallface_480p": "854x480 H.264 CRF 28（0.45x 小臉遠景模擬，臉寬約 19-25px）",
+    "smallface_360p": "640x360 H.264 CRF 35（0.45x 小臉遠景模擬，臉寬約 14-19px）"
+  },
+  "videos": [
+    {
+      "video": "dxfdovivlw.mp4",
+      "stem": "dxfdovivlw",
+      "dfdc_label": "REAL",
+      "median_bw_720": 63.13,
+      "vote_sim_720": 0.698,
+      "smallface_rel_pos": [
+        0.25,
+        0.25
+      ]
+    },
+    {
+      "video": "syxobtuucp.mp4",
+      "stem": "syxobtuucp",
+      "dfdc_label": "REAL",
+      "median_bw_720": 64.73,
+      "vote_sim_720": 0.7359,
+      "smallface_rel_pos": [
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "video": "wcqvzujamg.mp4",
+      "stem": "wcqvzujamg",
+      "dfdc_label": "REAL",
+      "median_bw_720": 65.24,
+      "vote_sim_720": 0.7451,
+      "smallface_rel_pos": [
+        0.75,
+        0.25
+      ]
+    },
+    {
+      "video": "yxvmusxvcz.mp4",
+      "stem": "yxvmusxvcz",
+      "dfdc_label": "REAL",
+      "median_bw_720": 65.7,
+      "vote_sim_720": 0.5204,
+      "smallface_rel_pos": [
+        0.25,
+        0.5
+      ]
+    },
+    {
+      "video": "pqdeutauqc.mp4",
+      "stem": "pqdeutauqc",
+      "dfdc_label": "REAL",
+      "median_bw_720": 66.21,
+      "vote_sim_720": 0.7228,
+      "smallface_rel_pos": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "video": "ddtbarpcgo.mp4",
+      "stem": "ddtbarpcgo",
+      "dfdc_label": "REAL",
+      "median_bw_720": 66.95,
+      "vote_sim_720": 0.7197,
+      "smallface_rel_pos": [
+        0.75,
+        0.5
+      ]
+    },
+    {
+      "video": "gnmmhlbzge.mp4",
+      "stem": "gnmmhlbzge",
+      "dfdc_label": "REAL",
+      "median_bw_720": 67.03,
+      "vote_sim_720": 0.5441,
+      "smallface_rel_pos": [
+        0.25,
+        0.75
+      ]
+    },
+    {
+      "video": "vpmyeepbep.mp4",
+      "stem": "vpmyeepbep",
+      "dfdc_label": "REAL",
+      "median_bw_720": 67.05,
+      "vote_sim_720": 0.5363,
+      "smallface_rel_pos": [
+        0.5,
+        0.75
+      ]
+    },
+    {
+      "video": "rktrpsdlci.mp4",
+      "stem": "rktrpsdlci",
+      "dfdc_label": "REAL",
+      "median_bw_720": 67.07,
+      "vote_sim_720": 0.5654,
+      "smallface_rel_pos": [
+        0.75,
+        0.75
+      ]
+    },
+    {
+      "video": "jytrvwlewz.mp4",
+      "stem": "jytrvwlewz",
+      "dfdc_label": "REAL",
+      "median_bw_720": 67.17,
+      "vote_sim_720": 0.5745,
+      "smallface_rel_pos": [
+        0.25,
+        0.25
+      ]
+    },
+    {
+      "video": "srfefmyjvt.mp4",
+      "stem": "srfefmyjvt",
+      "dfdc_label": "REAL",
+      "median_bw_720": 67.32,
+      "vote_sim_720": 0.5461,
+      "smallface_rel_pos": [
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "video": "fzvpbrzssi.mp4",
+      "stem": "fzvpbrzssi",
+      "dfdc_label": "REAL",
+      "median_bw_720": 67.95,
+      "vote_sim_720": 0.7071,
+      "smallface_rel_pos": [
+        0.75,
+        0.25
+      ]
+    },
+    {
+      "video": "kqlvggiqee.mp4",
+      "stem": "kqlvggiqee",
+      "dfdc_label": "REAL",
+      "median_bw_720": 68.14,
+      "vote_sim_720": 0.5693,
+      "smallface_rel_pos": [
+        0.25,
+        0.5
+      ]
+    },
+    {
+      "video": "wclvkepakb.mp4",
+      "stem": "wclvkepakb",
+      "dfdc_label": "REAL",
+      "median_bw_720": 68.51,
+      "vote_sim_720": 0.7267,
+      "smallface_rel_pos": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "video": "ldtgofdaqg.mp4",
+      "stem": "ldtgofdaqg",
+      "dfdc_label": "REAL",
+      "median_bw_720": 69.35,
+      "vote_sim_720": 0.7575,
+      "smallface_rel_pos": [
+        0.75,
+        0.5
+      ]
+    },
+    {
+      "video": "jawgcggquk.mp4",
+      "stem": "jawgcggquk",
+      "dfdc_label": "REAL",
+      "median_bw_720": 69.88,
+      "vote_sim_720": 0.599,
+      "smallface_rel_pos": [
+        0.25,
+        0.75
+      ]
+    },
+    {
+      "video": "coujjnypba.mp4",
+      "stem": "coujjnypba",
+      "dfdc_label": "FAKE",
+      "median_bw_720": 63.67,
+      "vote_sim_720": 0.4489,
+      "smallface_rel_pos": [
+        0.5,
+        0.75
+      ]
+    },
+    {
+      "video": "mynzuyrmdy.mp4",
+      "stem": "mynzuyrmdy",
+      "dfdc_label": "FAKE",
+      "median_bw_720": 64.71,
+      "vote_sim_720": 0.4464,
+      "smallface_rel_pos": [
+        0.75,
+        0.75
+      ]
+    },
+    {
+      "video": "pelmgfqkmh.mp4",
+      "stem": "pelmgfqkmh",
+      "dfdc_label": "FAKE",
+      "median_bw_720": 64.87,
+      "vote_sim_720": 0.4112,
+      "smallface_rel_pos": [
+        0.25,
+        0.25
+      ]
+    },
+    {
+      "video": "kmhiqddyhh.mp4",
+      "stem": "kmhiqddyhh",
+      "dfdc_label": "FAKE",
+      "median_bw_720": 65.39,
+      "vote_sim_720": 0.3799,
+      "smallface_rel_pos": [
+        0.5,
+        0.25
+      ]
+    },
+    {
+      "video": "gcnhqdxwqd.mp4",
+      "stem": "gcnhqdxwqd",
+      "dfdc_label": "FAKE",
+      "median_bw_720": 65.64,
+      "vote_sim_720": 0.4279,
+      "smallface_rel_pos": [
+        0.75,
+        0.25
+      ]
+    },
+    {
+      "video": "xgzgnpxhng.mp4",
+      "stem": "xgzgnpxhng",
+      "dfdc_label": "FAKE",
+      "median_bw_720": 65.83,
+      "vote_sim_720": 0.4433,
+      "smallface_rel_pos": [
+        0.25,
+        0.5
+      ]
+    },
+    {
+      "video": "atzwrsivnb.mp4",
+      "stem": "atzwrsivnb",
+      "dfdc_label": "FAKE",
+      "median_bw_720": 66.36,
+      "vote_sim_720": 0.3964,
+      "smallface_rel_pos": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "video": "slvtfdxsmd.mp4",
+      "stem": "slvtfdxsmd",
+      "dfdc_label": "FAKE",
+      "median_bw_720": 66.38,
+      "vote_sim_720": 0.4061,
+      "smallface_rel_pos": [
+        0.75,
+        0.5
+      ]
+    }
+  ]
+}
