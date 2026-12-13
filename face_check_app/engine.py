@@ -67,13 +67,70 @@ def resize_short_side(frame: np.ndarray, short_side: int) -> tuple[np.ndarray, f
     return cv2.resize(frame, (new_w, new_h), interpolation=interp), float(scale)
 
 
-def detect_video_faces(
-    recognizer: BaseFaceRecognizer, frame: np.ndarray, *, det_size: int, det_thresh: float
+def _scale_detected_faces(
+    faces: list[DetectedFace], scale_x: float, scale_y: float
 ) -> list[DetectedFace]:
-    """影片原設定找不到臉時，補找占畫面至少四分之一的近拍臉。"""
+    if abs(scale_x - 1.0) < 1e-6 and abs(scale_y - 1.0) < 1e-6:
+        return faces
+    scaled: list[DetectedFace] = []
+    for f in faces:
+        box = f.box.copy().astype(np.float32)
+        box[0] *= scale_x
+        box[1] *= scale_y
+        box[2] *= scale_x
+        box[3] *= scale_y
+        kps = f.kps.copy().astype(np.float32)
+        kps[:, 0] *= scale_x
+        kps[:, 1] *= scale_y
+        scaled.append(DetectedFace(box=box, score=float(f.score), kps=kps, emb=f.emb))
+    return scaled
+
+
+def prepare_video_frame(
+    frame: np.ndarray,
+    short_side: int = 720,
+    *,
+    lowres_enhance: bool = False,
+) -> tuple[np.ndarray, int, int, float]:
+    """準備單張影片影格供偵測，回傳 ``(det_frame, ref_h, ref_w, box_scale)``。
+
+    - 預設（``lowres_enhance=False``）：沿用既有 ``resize_short_side`` 行為。
+    - 開啟 ``lowres_enhance=True`` 且原影格短邊小於 ``short_side``（如 480p／360p）：
+      改以 Lanczos4 放大 2 倍供偵測與對齊，並回傳 ``box_scale`` 將臉框座標對應回 ``short_side`` 基準空間。
+    """
+    h, w = frame.shape[:2]
+    target_scale = short_side / min(h, w)
+    ref_w = w if abs(target_scale - 1.0) < 1e-4 else max(2, int(round(w * target_scale)))
+    ref_h = h if abs(target_scale - 1.0) < 1e-4 else max(2, int(round(h * target_scale)))
+    if lowres_enhance and min(h, w) < short_side:
+        up = cv2.resize(frame, (w * 2, h * 2), interpolation=cv2.INTER_LANCZOS4)
+        return up, ref_h, ref_w, float(target_scale / 2.0)
+    resized, _ = resize_short_side(frame, short_side)
+    rh, rw = resized.shape[:2]
+    return resized, rh, rw, 1.0
+
+
+def detect_video_faces(
+    recognizer: BaseFaceRecognizer,
+    frame: np.ndarray,
+    *,
+    det_size: int,
+    det_thresh: float,
+    small_face_fallback: bool = False,
+) -> list[DetectedFace]:
+    """影片原設定找不到臉時，補找近拍臉；開啟 ``small_face_fallback`` 時優先以高解析補找小臉。"""
     faces = recognizer.detect_and_embed(frame, det_size=det_size, det_thresh=det_thresh)
     if faces:
         return faces
+
+    if small_face_fallback:
+        small_faces = recognizer.detect_and_embed(
+            frame,
+            det_size=max(det_size, 1280),
+            det_thresh=min(det_thresh, 0.35),
+        )
+        if small_faces:
+            return small_faces
 
     height, width = frame.shape[:2]
     min_area = height * width / 4
@@ -927,6 +984,7 @@ def analyze_video(
     high_thr: float = 0.31,
     vote_ratio: float = DEFAULT_VOTE_RATIO,
     min_track_len: int = DEFAULT_MIN_TRACK_LEN,
+    lowres_enhance: bool = False,
     progress_cb: Callable[[int, str], None] | None = None,
 ) -> dict[str, Any]:
     """完整執行單支影片的抽幀 → SCRFD 偵測 → ArcFace 特徵比對 → 空間追蹤 → 整段軌跡投票。"""
@@ -966,9 +1024,17 @@ def analyze_video(
                 if not ok or frame is None:
                     break
                 t_sec = raw_idx / src_fps
-                resized, _ = resize_short_side(frame, short_side)
-                rh, rw = resized.shape[:2]
-                faces = detect_video_faces(recognizer, resized, det_size=det_size, det_thresh=det_thresh)
+                det_frame, rh, rw, box_scale = prepare_video_frame(
+                    frame, short_side, lowres_enhance=lowres_enhance
+                )
+                faces = detect_video_faces(
+                    recognizer,
+                    det_frame,
+                    det_size=det_size,
+                    det_thresh=det_thresh,
+                    small_face_fallback=lowres_enhance,
+                )
+                faces = _scale_detected_faces(faces, box_scale, box_scale)
                 obs_list: list[dict[str, Any]] = []
                 frame_max_sim: float | None = None
                 for f in faces:
@@ -1058,4 +1124,5 @@ def analyze_video(
         "bands": bands,
         "vote_ratio": max(0.01, min(1.0, float(vote_ratio))),
         "min_track_len": max(1, int(min_track_len)),
+        "lowres_enhance": bool(lowres_enhance),
     }
