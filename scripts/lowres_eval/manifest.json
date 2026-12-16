@@ -1,7 +1,7 @@
 {
-  "source_zip": "/Users/ming/Downloads/dfdc_train_part_00.zip",
+  "source_zip": "~/Downloads/dfdc_train_part_00.zip",
   "template_video": "uprwuohbwx.mp4",
-  "out_root": "/Users/ming/Desktop/性影像追蹤_測試/lowres_preprocess_20261213",
+  "out_root": "~/Desktop/性影像追蹤_測試/lowres_preprocess_20261213",
   "n_videos": 24,
   "n_real": 16,
   "n_fake": 8,

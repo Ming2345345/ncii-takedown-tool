@@ -2,7 +2,7 @@
 """從 DFDC part_00 抽出少量影片並製作 480p／360p 降畫質測試集（含標準與小臉兩組）。
 
 用法：
-    /Users/ming/Desktop/性影像追蹤/face_check_app/.venv/bin/python scripts/lowres_eval/prepare_data.py
+    face_check_app/.venv/bin/python scripts/lowres_eval/prepare_data.py
 
 規則：
 - 不整包解壓 dfdc_train_part_00.zip，只取出需要的 24 支到系統暫存區轉檔後刪暫存原檔。

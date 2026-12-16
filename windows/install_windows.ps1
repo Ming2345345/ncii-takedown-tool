@@ -1,11 +1,11 @@
-﻿# Windows 10/11 安裝並啟動。由 install_and_start.bat 呼叫；不需要系統管理員權限。
+﻿# Windows 10/11 安裝並啟動。由 windows\install_and_start.bat 呼叫；不需要系統管理員權限。
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-$App = $PSScriptRoot
-$Root = Split-Path -Parent $App
+$Root = Split-Path -Parent $PSScriptRoot
+$App = Join-Path $Root "face_check_app"
 $Tools = Join-Path $Root ".tools"
 $Venv = Join-Path $App ".venv"
 $Py = Join-Path $Venv "Scripts\python.exe"
@@ -87,6 +87,6 @@ try {
 } catch {
     Write-Host ""
     Write-Host "啟動或安裝沒有完成：$($_.Exception.Message)" -ForegroundColor Yellow
-    Write-Host "確認網路正常後，再雙擊一次 install_and_start.bat 即可接著做。"
+    Write-Host "確認網路正常後，再雙擊一次 windows\install_and_start.bat 即可接著做。"
     exit 1
 }

@@ -14,5 +14,6 @@ scikit-image>=0.22,<1
 pdqhash==0.2.9
 # 影片指紋解影格用；預編檔內含 FFmpeg
 av>=15,<19
+requests>=2.31,<3
 tzdata; sys_platform == "win32"
 pillow-heif>=0.16,<2; sys_platform != "darwin"

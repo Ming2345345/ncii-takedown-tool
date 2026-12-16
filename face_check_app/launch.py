@@ -1,6 +1,6 @@
 """一鍵啟動：確認套件、備妥 FFmpeg 與人臉模型，再開本機網頁。
 
-由根目錄的「安裝並啟動.command」或 install_and_start.bat 呼叫。
+由根目錄的「安裝並啟動.command」或 windows/install_and_start.bat 呼叫。
 ``--check`` 只檢查必要套件是否齊全（結束碼 0 表示齊全）。
 """
 from __future__ import annotations
@@ -19,12 +19,13 @@ from pathlib import Path
 APP_DIR = Path(__file__).resolve().parent
 TOOLS_DIR = APP_DIR.parent / ".tools"
 FFMPEG_DIR = TOOLS_DIR / "ffmpeg"
+DOWNLOADS_DIR = TOOLS_DIR / "downloads"
 EXE = ".exe" if os.name == "nt" else ""
 # 設成 1 時忽略系統上已裝的 FFmpeg（用來模擬乾淨電腦）
 ISOLATED = os.environ.get("FACE_CHECK_ISOLATED") == "1"
 
 REQUIRED_MODULES = ["fastapi", "uvicorn", "multipart", "cryptography", "insightface",
-                    "insightface.app", "onnxruntime", "cv2", "pdqhash", "PIL"]
+                    "insightface.app", "onnxruntime", "cv2", "pdqhash", "PIL", "requests"]
 if os.name == "nt":
     REQUIRED_MODULES += ["pillow_heif", "tzdata"]
 
@@ -69,25 +70,93 @@ def missing_modules() -> list[str]:
     return missing
 
 
-def download(url: str, dest: Path, sha256: str, label: str) -> None:
-    import requests  # insightface 的相依套件，自帶憑證清單
-
+def _sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
-    with requests.get(url, stream=True, timeout=60) as resp:
-        resp.raise_for_status()
-        total = int(resp.headers.get("content-length") or 0)
-        done = shown = 0
-        with open(dest, "wb") as out:
-            for chunk in resp.iter_content(1 << 20):
-                out.write(chunk)
-                digest.update(chunk)
-                done += len(chunk)
-                if total and done * 10 // total > shown:
-                    shown = done * 10 // total
-                    say(f"  {label}：{shown * 10}%（{done >> 20} / {total >> 20} MB）")
-    if digest.hexdigest() != sha256:
+    with open(path, "rb") as fh:
+        while True:
+            chunk = fh.read(1 << 20)
+            if not chunk:
+                break
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _parse_total_from_range(content_range: str) -> int:
+    # 例如 "bytes 1048576-2097151/288600000"
+    if "/" not in content_range:
+        return 0
+    total_str = content_range.rsplit("/", 1)[-1].strip()
+    return int(total_str) if total_str.isdigit() else 0
+
+
+def download(url: str, dest: Path, sha256: str, label: str) -> None:
+    """可續傳下載並驗證 SHA-256。中斷時保留 .part，下次雙擊自動從斷點接續。"""
+    import requests  # 內含憑證清單
+
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if dest.is_file():
+        if _sha256_file(dest) == sha256:
+            return
         dest.unlink(missing_ok=True)
-        raise RuntimeError(f"{label}下載內容與預期不符（可能下載不完整），請重新啟動再試一次。")
+
+    part = dest.with_name(dest.name + ".part")
+    for attempt in range(2):
+        existing = part.stat().st_size if part.is_file() else 0
+        if existing > 0 and _sha256_file(part) == sha256:
+            part.replace(dest)
+            return
+        headers = {"Range": f"bytes={existing}-"} if existing > 0 else {}
+        try:
+            with requests.get(url, headers=headers, stream=True, timeout=(30, 120)) as resp:
+                if resp.status_code == 416 and existing > 0 and attempt == 0:
+                    part.unlink(missing_ok=True)
+                    continue
+                resp.raise_for_status()
+                if resp.status_code == 206 and existing > 0:
+                    mode = "ab"
+                    done = existing
+                    total = _parse_total_from_range(resp.headers.get("content-range", ""))
+                    if not total:
+                        rem = int(resp.headers.get("content-length") or 0)
+                        total = existing + rem if rem else 0
+                    say(f"  {label}：從上次中斷處繼續下載（已下載 {existing >> 20} MB）…")
+                else:
+                    mode = "wb"
+                    done = 0
+                    total = int(resp.headers.get("content-length") or 0)
+                shown = (done * 10 // total) if total else 0
+                with open(part, mode) as out:
+                    for chunk in resp.iter_content(1 << 20):
+                        if not chunk:
+                            continue
+                        out.write(chunk)
+                        done += len(chunk)
+                        if total and done * 10 // total > shown:
+                            shown = done * 10 // total
+                            say(f"  {label}：{shown * 10}%（{done >> 20} / {total >> 20} MB）")
+            break
+        except requests.exceptions.Timeout as exc:
+            raise RuntimeError(
+                f"{label}下載逾時（已保留已下載進度），請確認網路穩定後再雙擊一次繼續下載。"
+            ) from exc
+        except requests.exceptions.ConnectionError as exc:
+            raise RuntimeError(
+                f"無法連線到{label}下載伺服器（已保留已下載進度），請檢查網路或防火牆後再雙擊一次繼續下載。"
+            ) from exc
+        except requests.exceptions.HTTPError as exc:
+            code = exc.response.status_code if exc.response is not None else "未知"
+            raise RuntimeError(
+                f"{label}下載伺服器回應錯誤（HTTP {code}），請稍後再雙擊一次重試。"
+            ) from exc
+        except requests.exceptions.RequestException as exc:
+            raise RuntimeError(
+                f"{label}下載中斷（已保留已下載進度）：{exc}。確認網路後再雙擊一次即可繼續下載。"
+            ) from exc
+
+    if not part.is_file() or _sha256_file(part) != sha256:
+        part.unlink(missing_ok=True)
+        raise RuntimeError(f"{label}下載內容與預期不符（可能下載不完整），已清除損毀暫存，請再雙擊一次重新下載。")
+    part.replace(dest)
 
 
 def extract_named(archive: Path, names: list[str], dest: Path) -> None:
@@ -121,8 +190,6 @@ def ensure_ffmpeg() -> None:
         found = shutil.which("ffmpeg")
         if found:
             folders.append(Path(found).parent)
-        if sys.platform == "darwin":
-            folders += [Path("/opt/homebrew/bin"), Path("/usr/local/bin")]
     folder = next((f for f in folders if usable_ffmpeg(f)), None)
     if folder is None:
         machine = platform.machine().lower()
@@ -131,13 +198,14 @@ def ensure_ffmpeg() -> None:
         if not sources:
             say("這種電腦沒有可自動下載的 FFmpeg，影片功能無法使用。")
             return
-        say("下載影片處理工具 FFmpeg（只需一次）…")
+        say("下載影片處理工具 FFmpeg（只需一次，約 50–80 MB）…")
         FFMPEG_DIR.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=FFMPEG_DIR) as tmp:
-            for i, (url, sha256, names) in enumerate(sources):
-                archive = Path(tmp) / f"{i}.zip"
-                download(url, archive, sha256, "FFmpeg")
-                extract_named(archive, names, FFMPEG_DIR)
+        DOWNLOADS_DIR.mkdir(parents=True, exist_ok=True)
+        for i, (url, sha256, names) in enumerate(sources):
+            archive = DOWNLOADS_DIR / f"ffmpeg_{arch}_{i}.zip"
+            download(url, archive, sha256, "FFmpeg")
+            extract_named(archive, names, FFMPEG_DIR)
+            archive.unlink(missing_ok=True)
         if not usable_ffmpeg(FFMPEG_DIR):
             raise RuntimeError("FFmpeg 下載後無法執行（作業系統版本太舊，或被防毒軟體擋下）。")
         folder = FFMPEG_DIR
@@ -156,15 +224,17 @@ def ensure_model() -> None:
     say("不同意的話請直接關閉這個視窗。")
     say("=" * 60)
     target.parent.mkdir(parents=True, exist_ok=True)
+    DOWNLOADS_DIR.mkdir(parents=True, exist_ok=True)
+    archive = DOWNLOADS_DIR / "buffalo_l.zip"
+    download(MODEL_URL, archive, MODEL_SHA256, "人臉模型")
     with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
-        archive = Path(tmp) / "buffalo_l.zip"
-        download(MODEL_URL, archive, MODEL_SHA256, "人臉模型")
         unpacked = Path(tmp) / "unpacked"
         unpacked.mkdir()
         extract_named(archive, MODEL_FILES, unpacked)
         target.mkdir(exist_ok=True)
         for name in MODEL_FILES:
             (unpacked / name).replace(target / name)
+    archive.unlink(missing_ok=True)
 
 
 def main() -> int:
@@ -185,7 +255,8 @@ def main() -> int:
     say("提醒：人臉模型 buffalo_l 只限非商業研究用途。")
     import server
 
-    sys.argv = [str(APP_DIR / "server.py"), "--open-browser", *sys.argv[1:]]
+    browser_args = [] if os.environ.get("FACE_CHECK_NO_BROWSER") == "1" else ["--open-browser"]
+    sys.argv = [str(APP_DIR / "server.py"), *browser_args, *sys.argv[1:]]
     server.main()
     return 0
 

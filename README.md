@@ -4,6 +4,32 @@
 
 ---
 
+## Mac 安裝與啟動（雙擊一個檔案即可使用）
+
+不需要管理員權限，也不用先裝 Homebrew 或 Python。全部三個功能（人臉比對、照片／影片指紋、寫信申訴包與下架追蹤簿）都在同一個本機網頁內使用。
+
+1. **下載專案（私人儲存庫）**：先登入有權限的 GitHub 帳號，前往 `Ming2345345/ncii-takedown-tool`，按頁面上方綠色 **`Code`** → **`Download ZIP`** 並解壓縮（或使用 `git clone`）。
+2. **雙擊啟動檔**：打開資料夾，直接雙擊根目錄的 **`安裝並啟動.command`**。
+3. **macOS 擋下未知來源時如何放行**：
+   - 若出現「無法打開，因為無法驗證開發者」或「無法檢查是否包含惡意軟體」，請到「**系統設定**」→「**隱私權與安全性**」，往下捲找到 `安裝並啟動.command`，按「**仍要打開**」。
+   - 或在 `安裝並啟動.command` 上按**右鍵（Control + 點按）** → 選「**打開**」→ 再按「**打開**」。
+4. **第一次啟動會自動下載什麼（總計約 1 GB，約 3–15 分鐘）**：
+   - 安裝工具 `uv`（約 15 MB）
+   - 獨立 Python 3.11 與程式套件（FastAPI、OpenCV、PyAV、ONNX Runtime、InsightFace、pdqhash 等，約 500–700 MB）
+   - 影片處理工具 `FFmpeg` / `ffprobe`（約 50–80 MB）
+   - 人臉辨識模型 InsightFace **`buffalo_l`**（含 SCRFD `det_10g` 與 ArcFace `w600k_r50`，壓縮檔約 275 MB；**僅授權非商業研究用途**）
+   - 註：照片／影片指紋（PDQ / vPDQ 與第二關 ORB）及申訴包／追蹤簿不需要額外神經網路權重。下載支援斷點續傳；若中途網路斷線，再雙擊一次就會接著做。
+   - **之後每次使用**：雙擊同一個 **`安裝並啟動.command`** 就會直接開啟，不再重新下載。
+5. **開啟網址**：完成後會自動在瀏覽器打開 **`http://127.0.0.1:8765`**（若 8765 被佔用會自動順延，終端機視窗會顯示實際網址）。若沒自動跳出，複製終端機裡的網址貼到瀏覽器即可。
+6. **如何結束**：切回黑色終端機視窗按 **`Control + C`**，或直接關閉終端機視窗（只關瀏覽器分頁不會停止本機服務）。
+
+詳細排錯與移除方式請見 **[安裝說明.md](安裝說明.md)** 或 **[mac/README.md](mac/README.md)**。
+
+- **Windows 版（這次未測試）**：請見 [windows/README.md](windows/README.md)
+- **Jetson 版（這次未測試）**：請見 [jetson/README.md](jetson/README.md)
+
+---
+
 ## 目錄
 
 - [0. 專案總覽](#0-專案總覽)
@@ -81,10 +107,12 @@ flowchart LR
 ```text
 .
 ├── README.md                         # 本專案完整技術說明（本檔）
-├── 安裝說明.md                        # 一般使用者 Windows / Mac 雙擊安裝與移除指南
-├── 安裝並啟動.command                  # macOS 一鍵安裝並啟動腳本
-├── install_and_start.bat             # Windows 一鍵安裝並啟動腳本
-├── face_check_app/                   # 主應用程式（本機 Web 介面與三大核心模組）
+├── 安裝說明.md                        # Mac 一般使用者雙擊安裝與移除指南
+├── 安裝並啟動.command                  # macOS 一鍵安裝並啟動（呼叫 mac/install_and_start.sh）
+├── mac/                              # Mac 專用啟動腳本與說明（install_and_start.sh, README.md）
+├── windows/                          # Windows 專用啟動腳本與說明（這次未測試）
+├── jetson/                           # Jetson Orin Nano 專用說明（這次未測試）
+├── face_check_app/                   # 主應用程式（三平台共用程式碼：本機 Web 介面與三大核心模組）
 │   ├── server.py                     # FastAPI 本機後端、API 路由與暫存生命週期管理
 │   ├── launch.py                     # 啟動檢查：自動驗證 SHA-256 並準備 FFmpeg 與 buffalo_l
 │   ├── recognizers.py                # 人臉辨識抽象介面與 InsightFace buffalo_l 實作
@@ -127,13 +155,10 @@ flowchart LR
 
 ### 0.5 快速安裝與啟動
 
-一般使用者不需先裝 Python 或具備管理員權限，直接雙擊即可自動安裝並開啟本機瀏覽器頁面：
+Mac 使用方式已置於本頁最上方「[Mac 安裝與啟動](#mac-安裝與啟動雙擊一個檔案即可使用)」，完整排錯與移除方式請見 **[安裝說明.md](安裝說明.md)** 或 **[mac/README.md](mac/README.md)**。
 
-- **macOS**：雙擊根目錄的 `安裝並啟動.command`（或 `face_check_app/啟動人臉比對.command`）。
-- **Windows 10／11（64 位元）**：雙擊根目錄的 `install_and_start.bat`。
-
-詳細安裝步驟、系統差異、故障排除與完整移除方式請見 **[安裝說明.md](安裝說明.md)**。
-若要檢視早期 Jetson Orin Nano 影片副本比對實驗、`video_copy_demo/` 與參數掃描指令，請見 **[docs/jetson-lab.md](docs/jetson-lab.md)**。
+- **Windows（這次未測試）**：請見 **[windows/README.md](windows/README.md)**（雙擊 `windows/install_and_start.bat`）。
+- **Jetson（這次未測試）**：請見 **[jetson/README.md](jetson/README.md)** 與 **[docs/jetson-lab.md](docs/jetson-lab.md)**。
 
 ---
 
@@ -541,7 +566,7 @@ flowchart TD
    - **人臉片段排除／確認紀錄（SQLite，權限 `0600`）**：位於應用程式資料目錄，僅存影片 SHA-256、參考照 SHA-256 與片段起訖秒數（`face_exclusions.py`）。
    - **加密下架追蹤簿（`tracker.enc`）**：位於 `~/Library/Application Support/Face Check App/tracker.enc`（Mac）或 `%APPDATA%\Face Check App\tracker.enc`（Windows）。
    - **自我測試永久紀錄**：位於 `~/性影像追蹤_自我測試紀錄/`（權限 `0700`／檔案 `0600`），刻意避開 Desktop／Documents／iCloud Drive 同步目錄，僅在使用者於介面確認刪除時移除。
-5. **一鍵安裝、校驗與啟動（`安裝並啟動.command`、`install_and_start.bat`、`face_check_app/launch.py`）**
+5. **一鍵安裝、校驗與啟動（`安裝並啟動.command`、`mac/install_and_start.sh`、`windows/install_and_start.bat`、`face_check_app/launch.py`）**
    - 自動建立獨立虛擬環境 `face_check_app/.venv`（以 `--only-binary` 安裝預編檔，不需編譯器）。
    - `launch.py` 首次啟動時自動下載 FFmpeg（若本機無可用版本）與 InsightFace `buffalo_l.zip`（約 275 MB），並逐一核對 **SHA-256 雜湊值**確保完整性。
    - `changelog.py` 讀取 `face_check_app/CHANGELOG.md` 顯示目前版本與更新紀錄。

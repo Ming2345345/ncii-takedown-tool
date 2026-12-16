@@ -2,7 +2,7 @@
 """低畫質（480p／360p）影片端前處理評估腳本。
 
 用法：
-    /Users/ming/Desktop/性影像追蹤/face_check_app/.venv/bin/python scripts/lowres_eval/run_eval.py --methods A B C D1 D2 E F1
+    face_check_app/.venv/bin/python scripts/lowres_eval/run_eval.py --methods A B C D1 D2 E F1
 
 說明：
 - 嚴格使用 face_check_app 現有的 ArcFaceBuffaloLRecognizer、track_faces_spatial、

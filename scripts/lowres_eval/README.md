@@ -16,8 +16,8 @@
 - **替身樣板與比對規則**：不使用本人照片；本人替身樣板由獨立 720p 影片 `uprwuohbwx.mp4` 均勻 6 幀平均建立；非本人負樣本為 `err_eval` 既有的 100 個 LFW 替身樣板（每組 24 × 100 = 2,400 次影片×樣板比對）。比對完全沿用 `face_check_app/engine.py`（SCRFD → ArcFace 單幀 ≥ 0.26、軌跡 ≥ 10% 幀、最短 3 幀；0.22～0.26 為待人工複核）。
 - **重跑指令**：
   ```bash
-  /Users/ming/Desktop/性影像追蹤/face_check_app/.venv/bin/python scripts/lowres_eval/prepare_data.py
-  /Users/ming/Desktop/性影像追蹤/face_check_app/.venv/bin/python scripts/lowres_eval/run_eval.py --methods A B C D1 D2 E F1 BF1 BC
+  face_check_app/.venv/bin/python scripts/lowres_eval/prepare_data.py
+  face_check_app/.venv/bin/python scripts/lowres_eval/run_eval.py --methods A B C D1 D2 E F1 BF1 BC
   ```
 
 ---
